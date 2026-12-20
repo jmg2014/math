@@ -280,11 +280,8 @@ const coordinates = {
 };
 
 /* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
-const sec = (title, text, pics) => `<section class="learn-sec"><h3>${title}</h3><p>${text}</p>${pics ? `<div class="learn-pics">${pics}</div>` : ""}</section>`;
-const fig = (pic, cap) => `<figure class="learn-pic">${pic}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
-const cards = (list, cls) => `<div class="learn-cards ${cls || ""}">${list.map(([pic, name, text]) => `<div class="learn-card">${pic}<b>${name}</b><small>${text}</small></div>`).join("")}</div>`;
+const { sec, fig, cards, BREAK } = Y4.learn;
 const deg = d => d * Math.PI / 180;
-const BREAK = `<div class="learn-break"></div>`;           // starts a new row of pictures
 /* an angle opening upwards, cropped to the top half of Y4.draw.angle's square (the arms stay between 0° and 180°) */
 const angPic = (d, rot, len) => Y4.draw.angle(d, rot, "", len).replace('viewBox="0 0 240 240"', d === 180 ? 'viewBox="0 76 240 56"' : 'viewBox="0 -4 240 136"');
 const FIXED = {                                       // one tidy example of each shape, with its marks
@@ -328,19 +325,19 @@ shapesSkill.learn = () =>
            [fixed("trapezium"), "Trapezium", "exactly 1 pair of parallel sides"],
            [fixed("kite"), "Kite", "2 pairs of equal sides, each pair next to each other"]])) +
   sec("How to tell them apart",
-    `Look at the marks in the picture, one step at a time:<ol class="learn-steps">
-      <li>Little squares in the corners? If all 4 sides have the same mark it's a <b>square</b>, otherwise a <b>rectangle</b>.</li>
-      <li>No squares in the corners, and all 4 sides have the same mark? <b>Rhombus</b>.</li>
-      <li>Opposite sides have the same marks? <b>Parallelogram</b>.</li>
-      <li>Sides next to each other have the same marks? <b>Kite</b>.</li>
-      <li>No marks at all? <b>Trapezium</b>.</li></ol>`) +
+    `Check the marks in this order:<ol class="learn-steps">
+      <li>Little squares in the corners? All 4 sides the same mark: <b>square</b>. If not: <b>rectangle</b>.</li>
+      <li>All 4 sides the same mark? <b>Rhombus</b>.</li>
+      <li>Opposite sides with the same marks? <b>Parallelogram</b>.</li>
+      <li>Sides next to each other with the same marks? <b>Kite</b>.</li>
+      <li>No marks? <b>Trapezium</b>.</li></ol>`) +
   sec("Parallel sides",
-    "<b>Parallel</b> lines stay the same distance apart and never meet, like train tracks. There are no arrows in the questions: look for two sides that point exactly the same way.",
+    "<b>Parallel</b> lines stay the same distance apart and never meet, like train tracks. In the questions, look for two sides that point exactly the same way.",
     fig(TRACKS, "Parallel, like train tracks") +
     fig(sidesPic(FIXED.parallelogram.pts, [0, 2]), "A parallelogram has 2 pairs: the coloured pair, and the other two sides") +
     fig(sidesPic(FIXED.trapezium.pts, [0, 2]), "A trapezium has just 1 pair")) +
   sec("Shape families",
-    "Every <b>square</b> is also a <b>rectangle</b> (it has 4 right angles) and also a <b>rhombus</b> (it has 4 equal sides). But a rectangle isn't always a square. A triangle can never have 2 right angles: its other two sides would never meet.");
+    "Every <b>square</b> is a <b>rectangle</b> too: it has 4 right angles. Every square is a <b>rhombus</b> too: it has 4 equal sides. But not every rectangle is a square. A triangle can never have 2 right angles. Try it: draw a line with a right angle at each end. The two sides go up side by side and never meet.");
 
 anglesSkill.learn = () =>
   sec("What is an angle?",
@@ -348,18 +345,18 @@ anglesSkill.learn = () =>
     fig(angPic(40, 10, 112), "Long lines, small angle") + fig(angPic(120, 30, 60), "Short lines, bigger angle")) +
   sec("Acute, right angle or obtuse?",
     "Not sure? Hold the corner of a piece of paper in the angle. If the angle is smaller than the paper's corner it's acute; if it's bigger it's obtuse.",
-    fig(angPic(45, 20), "<b>Acute</b>: " + ANGLE_WHY["Acute"].replace("An acute angle is ", "")) +
+    fig(angPic(45, 20), "<b>Acute</b>: " + ANGLE_WHY["Acute"].replace("An acute angle is ", "").replace(/\.$/, "")) +
     fig(angPic(90, 0), "<b>Right angle</b>: a square corner, a quarter turn") +
     fig(angPic(130, 10), "<b>Obtuse</b>: bigger than a right angle, smaller than a straight line") +
     fig(angPic(180, 0), "<b>Straight line</b>: two right angles, a half turn")) +
   sec("Turns",
-    "A <b>right angle</b> is a quarter turn. A half turn is 2 right angles, three-quarters of a turn is 3, and a full turn is 4 right angles, all the way back to the start.") +
+    "A <b>right angle</b> is a quarter turn. A half turn is 2 right angles. Three-quarters of a turn is 3 right angles. A full turn is 4 right angles: you are back where you started.") +
   sec("Clock hands",
     "Count the hour gaps between the two hands <b>the short way round</b>. 3 gaps is a right angle. 1 or 2 gaps is acute. 4 or 5 gaps is obtuse. 6 gaps is a straight line.",
     fig(Y4.draw.clock(3, 0), "3 o'clock: 3 gaps, right angle") + fig(Y4.draw.clock(1, 0), "1 o'clock: 1 gap, acute") +
     fig(Y4.draw.clock(8, 0), "8 o'clock: count from 8 up to 12, 4 gaps, obtuse")) +
   sec("Right angles inside a shape",
-    "Look at every corner <b>inside</b> the shape. The question pictures have no little squares, so check each corner with the corner of a piece of paper. Not just squares and rectangles: triangles and other shapes can have right angles too. A corner that points <b>inwards</b> is bigger than a right angle, so it doesn't count.",
+    "Check every corner <b>inside</b> the shape with the corner of a piece of paper. The questions don't show little squares, so you have to check. Triangles and other shapes can have right angles too. A corner that points <b>inwards</b> is too big, so it doesn't count.",
     fig(Y4.draw.polygon([[0, 0], [3, 0], [3, 1], [2, 1], [2, 2.5], [1, 2.5], [1, 1], [0, 1]], { right:[0, 1, 2, 4, 5, 7] }), "6 right angles. The 2 corners pointing inwards don't count."));
 
 const mirrorV = (half, cols) => [...half, ...half.map(([r, c]) => [r, cols - 1 - c])];
@@ -372,20 +369,47 @@ symmetry.learn = () => {
       "A <b>line of symmetry</b> is a mirror line. If you folded the shape along it, the two halves would match exactly.",
       fig(Y4.draw.symGrid(full, 5, 6, { v:3 }), "")) +
     sec("Is it a line of symmetry?",
-      "Every square needs a partner the <b>same distance</b> from the line on the other side.",
+      "Every coloured square needs a partner on the other side of the line, the <b>same number of squares away</b>.",
       fig(Y4.draw.symGrid(full, 5, 6, { v:3 }), "✓ Yes: every square has a partner") +
       fig(Y4.draw.symGrid([...full, [0, 5]], 5, 6, { v:3 }), "✗ No: the square in the top right corner has no partner")) +
     sec("Slanting lines",
       "Mirror lines don't have to go up-and-down or across. They can slant, corner to corner. Imagine folding along the slanting line.",
       fig(Y4.draw.symGrid(diag, 5, 5, { d:true }), "✓ A slanting line of symmetry")) +
     sec("Lines of symmetry in shapes",
-      "A <b>pentagon</b> has 5 sides and a <b>hexagon</b> has 6. <b>Regular</b> means all its sides and angles are equal, and a regular shape has as many lines of symmetry as it has sides. Turning a shape round doesn't change how many lines it has. Imagine folding it: do the halves match?",
+      "Imagine folding the shape. Do the two halves match? Turning a shape round doesn't change how many lines it has. <b>Regular</b> means all the sides and all the angles are equal. A regular shape has as many lines as it has sides: a regular <b>pentagon</b> (5 sides) has 5, and a regular <b>hexagon</b> (6 sides) has 6.",
       fig(fixed("square", { ticks:{}, right:[], line:[{ x1:.5, y1:0, x2:.5, y2:1 }, { x1:0, y1:.5, x2:1, y2:.5 }, { x1:0, y1:0, x2:1, y2:1 }, { x1:1, y1:0, x2:0, y2:1 }] }), "A square has 4 lines") +
       fig(fixed("rectangle", { ticks:{}, right:[], line:[{ x1:1, y1:0, x2:1, y2:1 }, { x1:0, y1:.5, x2:2, y2:.5 }] }), "A rectangle has only 2: folded corner to corner, its halves don't match")) +
+    sec("Shapes to know", "An equilateral triangle is regular, so it has 3 lines. A trapezium has 0, or 1 if its two slanting sides are equal.",
+      cards([[fixed("isosceles", { ticks:{}, line:{ x1:1, y1:-2.4, x2:1, y2:0 } }), "Isosceles triangle: 1", "down the middle"],
+             [fixed("rhombus", { ticks:{}, line:[{ x1:0, y1:0, x2:FIXED.rhombus.pts[2][0], y2:FIXED.rhombus.pts[2][1] }, { x1:1, y1:0, x2:FIXED.rhombus.pts[3][0], y2:FIXED.rhombus.pts[3][1] }] }), "Rhombus: 2", "corner to corner"],
+             [fixed("kite", { ticks:{}, line:{ x1:0, y1:-.75, x2:0, y2:1.9 } }), "Kite: 1", "corner to corner, the long way"],
+             [fixed("parallelogram", { ticks:{} }), "Parallelogram: 0", "no fold works, not even corner to corner!"],
+             [fixed("scalene", { ticks:{} }), "Scalene triangle: 0", "no two sides are equal"]], "three")) +
     sec("Completing a shape",
-      "Take one square at a time. Count how many squares it is from the line, then count the same number on the other side and colour that square. The line can go up-and-down or across.",
+      "Take one square at a time. Count how many squares it is from the line, then count the same number on the other side and tap that square. The line can go up-and-down or across.",
       fig(Y4.draw.symGrid(halfV, 4, 6, { v:3 }), "Half a shape…") + fig(Y4.draw.symGrid(mirrorV(halfV, 6), 4, 6, { v:3 }), "…completed") + BREAK +
       fig(Y4.draw.symGrid(halfH, 6, 5, { h:3 }), "Half a shape…") + fig(Y4.draw.symGrid(mirrorH(halfH, 6), 6, 5, { h:3 }), "…completed"));
+};
+
+coordinates.learn = () => {
+  const g = (pts, lines) => `<div style="max-width:340px;margin:0 auto">${Y4.draw.coordGrid(6, pts, lines)}</div>`;
+  return sec("Across, then up",
+      "Coordinates like (4, 3) tell you where a point is. Start at 0, in the bottom left corner. The <b>first</b> number tells you how far to go <b>across</b>, the second how far to go <b>up</b>. Across comes first: along the corridor, then up the stairs.",
+      fig(g([{ x:4, y:3, label:"(4, 3)", cls:"end" }], [[0, 0, 4, 0], [4, 0, 4, 3]]), "4 across, then 3 up", "wide")) +
+    sec("Order matters",
+      "(4, 3) and (3, 4) are different places. Read the number <b>along the bottom</b> first, then the number <b>up the side</b>.",
+      fig(g([{ x:4, y:3, label:"(4, 3)", cls:"end" }, { x:3, y:4, label:"(3, 4)" }]), "Two different points", "wide")) +
+    sec("Points on the lines",
+      "A 0 means don't move that way. (0, 2) is 0 across, so it is on the line going up. (4, 0) is 0 up, so it is on the bottom line.",
+      fig(g([{ x:0, y:2, label:"(0, 2)" }, { x:4, y:0, label:"(4, 0)", cls:"end" }]), "", "wide")) +
+    sec("Moving a point",
+      "Moving <b>right</b> adds to the first number and <b>left</b> takes away from it. Moving <b>up</b> adds to the second number and <b>down</b> takes away from it.",
+      fig(g([{ x:1, y:4, label:"A (1, 4)" }, { x:4, y:2, cls:"end", label:"(4, 2)" }], [[1, 4, 4, 4], [4, 4, 4, 2]]), "A moves 3 right and 2 down: 1 + 3 = 4, 4 − 2 = 2", "wide")) +
+    sec("Describing a move",
+      "To say how a point moves from A to B, count the squares <b>across</b> first (right or left), then <b>up or down</b>. From (1, 4) to (4, 2) is “3 right, 2 down”.") +
+    sec("The fourth corner of a rectangle",
+      "Find the corner straight above or below the gap. Copy its <b>across</b> number. Find the corner level with the gap. Copy its <b>up</b> number.",
+      fig(g([{ x:1, y:1, label:"A" }, { x:5, y:1, label:"B" }, { x:5, y:4, label:"C" }, { x:1, y:4, label:"D (1, 4)", cls:"end" }], [[1, 1, 5, 1], [5, 1, 5, 4], [5, 4, 1, 4], [1, 4, 1, 1]]), "D is above A (1 across) and level with C (4 up)", "wide"));
 };
 
 Y4.TOPICS.push({ id:"shapes", title:"Shapes & Position", emoji:"🔷",

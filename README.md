@@ -116,6 +116,13 @@ Saving a backup now and then is also a good idea in case the browser's data gets
 
 ---
 
+## 📖 Learn it
+
+Every skill on the topic pages has a **📖 Learn it** button that explains the words and the method with pictures,
+so the child doesn't need to know them already. It opens by itself the first time level 1 of a skill is started.
+During a round (and in Today's mix) the **📖** button next to ✕ Stop opens it again.
+A question answered after opening 📖 still counts as practice, but not towards the score, a level unlock or a ⭐.
+
 ## ➗ Multiplication & Division
 
 One tab for each skill. Every skill has **3 levels** of 10 questions, with no timer.
@@ -130,6 +137,7 @@ A wrong answer shows the working and waits for **Next ▶**. A similar question 
 | 💡 Mental maths | 7 × 8 = 8 × □ · 45 × 100 | 60 × 4 · 240 ÷ 6 (derived facts) | 300 × 7 · 2400 ÷ 6 · "13 × 4 = 52, so 4 × 13 = □" |
 | 🧩 Factor pairs | 6 × □ = 24 | Is 7 a factor of 42? | How many factor pairs does 36 have? |
 | 📝 Written multiplication | 32 × 3 (no carrying) | 47 × 6 | 347 × 6 (answer typed into the sum, ones first) |
+| 🚌 Short division | 84 ÷ 4 · 693 ÷ 3 (nothing left over) | 72 ÷ 3 (carry to the next digit) | 432 ÷ 6 · 216 ÷ 8 |
 | 🧩 Multiply and add problems | 4 boxes of 6 eggs and 3 more | 39 × 7 = 30 × 7 + 9 × 7 · "4 times as tall" | How many outfits from 3 tops and 4 skirts? |
 | 🍰 Sharing problems | 1 pizza between 4 → ¼ | 3 cakes between 10 → 3/10, with pictures | Word problems, working backwards |
 
@@ -207,11 +215,6 @@ When reading a clock, both 7:45 and 19:45 count.
 | 🦋 Symmetry | Is the dashed line a mirror line? (including slanting lines) | How many lines of symmetry? (shapes turned any way) | Tap squares to complete a symmetrical shape |
 | 📍 Coordinates | Read a point (across first, then up) | Tap a point on the grid | Move a point · describe a move · the 4th corner of a rectangle |
 
-**📖 Learn it:** Triangles and quadrilaterals, Angles and Symmetry each have a **📖 Learn it** button that explains the
-words and the method with pictures: what the little marks mean, every triangle and quadrilateral, parallel sides,
-acute and obtuse angles, clock hands, mirror lines and how to complete a symmetrical shape. It opens by itself the
-first time level 1 is started. During a round (and in Today's mix) the **📖** button next to ✕ Stop opens it again.
-A question answered after opening 📖 still counts as practice, but not towards the score, a level unlock or a ⭐.
 
 **Tapping answers:** some questions are answered by tapping the picture: a point on the grid or a number line, or squares
 to colour (tap again to clear a square, then press **Check ✓**). Afterwards, green shows the right answer and red shows a mistake.

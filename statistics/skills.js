@@ -261,6 +261,130 @@ const makeChart = {
   }
 };
 
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const { sec, fig, cards, BREAK } = Y4.learn;
+const small = (pic, w) => `<div style="max-width:${w}px;margin:0 auto">${pic}</div>`;   // a chart that doesn't need the full width
+const dash = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="ch-axis" style="stroke:var(--share);stroke-width:3;stroke-dasharray:7 6"/>`;
+const dot = (x, y) => `<circle cx="${x}" cy="${y}" r="6" class="nl-arrow end"/>`;
+const addToSvg = (pic, extra) => pic.replace(/<\/svg>(?![\s\S]*<\/svg>)/, extra + "</svg>");
+/* a bar chart with dashed "go across to the scale" lines from the tops of some bars (same sizes as Y4.draw.barChart) */
+function barRead(labels, vals, o, show){
+  const y = v => 294 - v / o.max * 260;
+  return addToSvg(D().barChart(labels, vals, o), show.map(i => dash(67 + i * 90, y(vals[i]), 54, y(vals[i])) + dot(54, y(vals[i]))).join(""));
+}
+/* a time graph with dashed "up from the time, across to the scale" lines (same sizes as Y4.draw.lineGraph) */
+function lineRead(xs, ys, o, show){
+  const X = i => 78 + i * 70, Y = v => 284 - v / o.max * 250;
+  return addToSvg(D().lineGraph(xs, ys, o), show.map(i => dash(X(i), 284, X(i), Y(ys[i])) + dash(X(i), Y(ys[i]), 54, Y(ys[i])) + dot(54, Y(ys[i]))).join(""));
+}
+/* a drawing chart shown as an example: some columns already "tapped" up to a height; no data-col, so taps do nothing */
+function madeChart(labels, values, o, drawn){
+  let pic = D().makeChart(labels, values, o);
+  Object.entries(drawn).forEach(([col, h]) => {
+    pic = pic.replace(new RegExp(`class="seg (pt)?" data-col="${col}" data-h="(\\d+)"`, "g"),
+      (m, pt, n) => `class="seg ${pt ? "pt " : ""}${+n <= h ? "on " : ""}${+n === h ? "top" : ""}" data-h="${n}"`);
+  });
+  return pic.replace(/data-col="/g, 'data-ex="');
+}
+const tiny = d => `<div class="chart" style="max-width:130px"><svg viewBox="0 0 120 70"><polyline points="${d}" class="ch-line"/></svg></div>`;
+
+bars.learn = () => {
+  const L = ["Milk", "Juice", "Water", "Squash"], o5 = { step:5, max:50, title:"Favourite drink", yLabel:"Number of children" };
+  return sec("Check the scale first",
+      "The numbers up the side are the <b>scale</b>. Look at two numbers next to each other to see what <b>each line</b> is worth. It might go up in 1s, 2s, 5s or 10s.",
+      fig(`<div style="display:flex;gap:16px;justify-content:center">${small(D().barChart(["A", "B"], [6, 4], { step:2, max:10 }), 240)}${small(D().barChart(["A", "B"], [30, 50], { step:10, max:50 }), 240)}</div>`,
+        "Left: 0, 2, 4… goes up in <b>2s</b>. Right: 0, 10, 20… goes up in <b>10s</b>", "wide")) +
+    sec("Reading a bar",
+      "Go to the <b>top</b> of the bar, then go <b>straight across</b> to the scale.",
+      fig(small(barRead(L, [15, 30, 25, 10], o5, [1]), 420), "Each line is 5. Juice: across from the top to <b>30</b>", "wide")) +
+    sec("Bars between two lines",
+      "If a bar stops <b>halfway</b> between two lines, its number is halfway between them. Halfway between 30 and 40 is 35. Halfway between 6 and 8 is 7.",
+      fig(small(barRead(["Milk", "Juice", "Water"], [35, 70, 55], { step:10, max:100, yLabel:"Number of children" }, [0, 2]), 360), "Each line is 10. Milk is <b>35</b>, Water is <b>55</b>", "wide")) +
+    sec("Most and least popular",
+      "The <b>most popular</b> has the <b>tallest</b> bar. The <b>least popular</b> has the <b>shortest</b> bar. Tap that bar.") +
+    sec("How many more? Altogether?",
+      `Read the bars you need first, then:<ol class="learn-steps">
+        <li><b>How many more</b> means find the <b>difference</b>: take the smaller number away from the bigger one. Juice 30, Water 25: 30 − 25 = 5 more.</li>
+        <li><b>Altogether</b> means <b>add</b> up all the bars. "Milk <b>or</b> Juice" means add those two bars.</li>
+        <li><b>Two steps</b>: "How many more chose Milk or Juice than Water?" First add Milk and Juice: 15 + 30 = 45. Then take away Water: 45 − 25 = 20.</li></ol>`);
+};
+
+pictograms.learn = () =>
+  sec("Look at the key first",
+    "In a pictogram each picture stands for <b>more than one</b>. The <b>key</b> at the bottom tells you how many one picture is worth.",
+    fig(D().pictogram([["Sam", 6], ["Ali", 10], ["Mia", 4]], "🍪", 2, "Cookies baked"), "Ali: 5 cookies drawn, 5 × 2 = <b>10</b>")) +
+  sec("Count, then multiply",
+    "Count the whole pictures in the row, then <b>multiply</b> by the key, or count up in 2s, 4s or 10s. If each picture is 4, then 3 pictures is 3 × 4 = <b>12</b>.") +
+  sec("Half a picture",
+    "Half a picture stands for <b>half the key</b>. If one picture is 10, half a picture is 5. If one is 4, half is 2. If one is 2, half is 1.",
+    fig(D().pictogram([["Zoe", 25], ["Ben", 15]], "🌼", 10, "Flowers picked"), "Zoe: 10 + 10 + 5 = <b>25</b>")) +
+  sec("How many more? Total?",
+    "Work out each row first. <b>How many more</b>: take the smaller number away from the bigger. <b>Total</b>: add all the rows together. Zoe and Ben: 25 − 15 = 10 more, and 25 + 15 = 40 in total.") +
+  sec("Drawing a pictogram",
+    "To show a number with pictures, <b>divide</b> by the key. Each picture is 5, and you want to show 30: 30 ÷ 5 = <b>6</b> pictures.");
+
+tables.learn = () =>
+  sec("Tally marks",
+    "Each line is <b>one</b>. The <b>5th</b> line goes <b>across</b> the other 4, making a bundle of 5.",
+    cards([[D().tally(3), "3", "3 lines"], [D().tally(5), "5", "4 lines and 1 across"], [D().tally(8), "8", "a bundle of 5 and 3 more"]], "three")) +
+  sec("Counting tally marks",
+    "Count the bundles in <b>5s</b>, then add the single lines. For this one: 5, 10, 15, then 16, 17.",
+    fig(D().tally(17), "3 bundles and 2 lines: 15 + 2 = <b>17</b>", "wide")) +
+  sec("Reading a table",
+    "Find the <b>row</b> you need, then read the number. The <b>most popular</b> has the biggest number, the <b>least popular</b> the smallest.",
+    fig(`<div><div class="ch-title">Books we read</div>${D().table(["", "Number"], [["Comics", 46], ["Stories", 38], ["Poems", 71]])}</div>`, "Stories: <b>38</b>")) +
+  sec("How many more? Altogether?",
+    "<b>How many more</b> means find the <b>difference</b>: take the smaller number away from the bigger. <b>Altogether</b> means <b>add</b>. Comics and Stories: 46 − 38 = 8 more, and 46 + 38 = 84 altogether.") +
+  sec("Two-way tables",
+    "A two-way table has more than one column, like <b>Boys</b> and <b>Girls</b>. Find the <b>row</b>, then go <b>across</b> to the column.",
+    fig(`<div><div class="ch-title">Books we read</div>${D().table(["", "Boys", "Girls"], [["Comics", 9, 6], ["Stories", 4, 11], ["Poems", 7, 3]])}</div>`, "Girls who read Stories: Stories row, across to Girls: <b>11</b>")) +
+  sec("Adding in a two-way table",
+    `<ol class="learn-steps">
+      <li><b>Along a row</b>: boys + girls gives all the children in that row. Comics: 9 + 6 = 15.</li>
+      <li><b>Down a column</b>: add the whole Boys column to get all the boys. 9 + 4 + 7 = 20 boys.</li>
+      <li><b>How many more boys than girls</b>: in the row, take the smaller away from the bigger. Poems: 7 − 3 = 4.</li></ol>`);
+
+timeGraphs.learn = () => {
+  const xs = ["9:00", "10:00", "11:00", "12:00", "13:00", "14:00"], ys = [14, 15, 19, 21, 20, 18];
+  const o = { step:2, max:24, title:"Temperature in the classroom", yLabel:"°C" };
+  return sec("What a time graph shows",
+      "A time graph shows how something <b>changes over time</b>. The <b>times</b> go along the bottom. The <b>scale</b> goes up the side: check what each line is worth.") +
+    sec("Reading a point",
+      "Find the time along the <b>bottom</b>. Go <b>up</b> to the point. Then go <b>across</b> to the scale. A point halfway between two lines is halfway between their numbers.",
+      fig(small(lineRead(xs, ys, o, [0, 2]), 470), "Each line is 2. 9:00 is <b>14°C</b>. 11:00 is halfway between 18 and 20: <b>19°C</b>", "wide")) +
+    sec("Up, down or flat?", "The <b>highest</b> point shows when it was hottest, tallest or most.",
+      cards([[tiny("10,62 110,8"), "Going up", "it got warmer, taller or more"],
+             [tiny("10,8 110,62"), "Going down", "it got colder or fewer"],
+             [tiny("10,35 110,35"), "Flat", "it stayed the same"]], "three")) +
+    sec("How much did it change?",
+      "Read both points, then take the smaller number away from the bigger. From 9:00 to 12:00 it rose from 14°C to 21°C: 21 − 14 = <b>7°C</b>.") +
+    sec("When did it rise the most?",
+      "Look at each pair of times <b>next to each other</b> and work out how much it went up. The biggest rise is where the line goes up <b>most steeply</b>. Here it is between 10:00 and 11:00: up 4, from 15 to 19.") +
+    sec("Working backwards",
+      "\"When was it 18°C?\" Find 18 on the <b>scale</b>, go <b>across</b> to the line, then <b>down</b> to the time: <b>14:00</b>. If the number isn't on a line, look halfway between two lines.");
+};
+
+makeChart.learn = () => {
+  const L = ["Milk", "Juice", "Water", "Squash"];
+  return sec("Use the table",
+      "The <b>table</b> gives you the numbers. The columns with a ✏️ are the ones you have to draw.") +
+    sec("Drawing a bar",
+      `<ol class="learn-steps">
+        <li>Find the number from the table on the <b>scale</b>.</li>
+        <li><b>Tap</b> that column at that line: the bar grows up to it.</li>
+        <li>Too tall? Tap a lower line. Tap the <b>top</b> of the bar to make it one line smaller.</li></ol>`,
+      fig(small(madeChart(L, [6, null, 3, null], { step:1, max:10, kind:"bar", yLabel:"Number of children" }, { Juice:8 }), 420),
+        "Juice is 8 in the table: tap Juice at the 8 line. Squash still needs drawing.", "wide")) +
+    sec("Scales in 2s, 5s and 10s",
+      "Each line can be worth more than 1. Find the number on the scale and tap that line. If the scale goes up in 5s, 35 is the line labelled 35, seven lines up.") +
+    sec("Plotting a time graph",
+      "Find the time along the <b>bottom</b>. Go <b>up</b> to the number from the table. Tap there to put the point.",
+      fig(small(madeChart(["9:00", "10:00", "11:00", "12:00"], [8, null, 14, null], { step:2, max:20, kind:"line", yLabel:"°C" }, { "10:00":5 }), 420),
+        "10:00 is 10°C: tap the 10 line above 10:00", "wide")) +
+    sec("Then press Check",
+      "Check every bar or point you drew against the table. Then press <b>Check ✓</b>.");
+};
+
 Y4.TOPICS.push({ id:"statistics", title:"Statistics", emoji:"📊",
   skills:[bars, makeChart, pictograms, tables, timeGraphs] });
 })();

@@ -319,3 +319,25 @@ h3{font-size:1.05rem;margin:1.2em 0 .5em}
 .learn-pics>.learn-cards{flex:1 1 100%}
 .learn-cards.three{grid-template-columns:repeat(3,1fr)}
 .learn-break{flex-basis:100%;height:0}
+.learn-pic.wide{flex:1 1 100%}
+.learn-pic.wide>*{max-width:560px;margin-left:auto;margin-right:auto}
+
+/* short division, the "bus stop" */
+.sdiv{display:inline-block;font-size:clamp(2rem,7vw,3.2rem);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;margin:6px auto}
+.sdiv>div{display:flex}
+.sdiv span{display:inline-block;min-width:.9em;text-align:center}
+.sdiv .sd-ans span{color:var(--accent);min-height:1.2em}
+.sdiv .sd-dv{min-width:1.1em;padding-right:.15em}
+.sdiv .sd-in{display:flex;border-top:.08em solid currentColor;border-left:.08em solid currentColor;border-top-left-radius:.25em;padding:0 .1em 0 .25em}
+.sdiv .sd-ans .sd-in{border-color:transparent}
+.sdiv .sd-ans .sd-dv{visibility:hidden}
+.sdiv .sd-in span{position:relative}
+.sdiv sup{position:absolute;left:-.2em;top:.15em;font-size:.45em;line-height:1;color:var(--muted)}
+.feedback .sdiv{font-size:1.4em;color:var(--ink)}
+/* column sums: small, muted carries (under the answer) and exchanges (a small 1 in front, or a new digit above a crossed-out one) */
+.colsum .cs-s{font-size:.45em;line-height:1;color:var(--muted);font-weight:700}
+.colsum .cs-ex,.colsum .cs-carry{height:.6em;align-items:center;line-height:.6em}
+.colsum .cs-carry span:first-child,.colsum .cs-ex span:first-child{margin-right:.2em}
+.colsum i.cs-x{font-style:normal;position:relative}
+.colsum i.cs-x sup{position:absolute;left:-.2em;top:-.05em;font-size:.45em;line-height:1;color:var(--muted);font-weight:700}
+.colsum s{text-decoration-color:var(--muted)}

@@ -334,6 +334,151 @@ const moneyMeasures = {
   }
 };
 
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const { sec, fig, cards, BREAK } = Y4.learn;
+const D = Y4.draw;
+const TYPE_FRAC = "To type a fraction: type the top number, tap <b>Bottom number ⬇</b>, then type the bottom number.";
+const TYPE_DEC = "To type a decimal, tap <b>Decimal point .</b> for the point.";
+/* `total` dots shared into `groups` equal boxes; the first `on` boxes are coloured */
+function groupsPic(total, groups, on){
+  const per = total / groups, bw = 26 + per * 22, gap = 10, W = groups * (bw + gap) - gap + 4, H = 52;
+  let s = "";
+  for (let g = 0; g < groups; g++){
+    const x = 2 + g * (bw + gap);
+    s += `<rect class="pie ${g < on ? "on" : ""}" x="${x}" y="4" width="${bw}" height="40" rx="8"/>`;
+    for (let i = 0; i < per; i++) s += `<circle cx="${x + 24 + i * 22}" cy="24" r="7" class="nl-pt"/>`;
+  }
+  return `<div class="fbar"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg></div>`;
+}
+/* a column sum with the answer filled in (the answer has as many characters as the longer number) */
+const colDone = (top, op, bottom, ans) => { let i = 0; const a = String(ans).split("");
+  return D.column(top, op, bottom, a.length).replace(/<span class="">\u200b<\/span>/g, () => `<span class="">${a[i++]}</span>`); };
+/* boxes with a number written in each (for "1/5 of a number is 6") */
+function boxesPic(n, label){
+  const bw = 60, W = n * bw + 4;
+  let s = "";
+  for (let i = 0; i < n; i++) s += `<rect class="pie ${i === 0 ? "on" : ""}" x="${2 + i * bw}" y="4" width="${bw}" height="44" rx="4"/><text x="${2 + i * bw + bw / 2}" y="33" class="nl-lab">${label}</text>`;
+  return `<div class="fbar"><svg viewBox="0 0 ${W} 52" aria-hidden="true">${s}</svg></div>`;
+}
+
+equivalent.learn = () =>
+  sec("The top and the bottom number",
+    `The <b>bottom number</b> (the <b>denominator</b>) says how many <b>equal parts</b> the whole is cut into. The <b>top number</b> (the <b>numerator</b>) says how many of those parts you have.`,
+    fig(D.fracBar(5, 3, "3/5"), `Cut into 5 equal parts, 3 coloured: ${frac(3, 5)}`, "wide")) +
+  sec("Equivalent fractions",
+    "<b>Equivalent</b> means <b>the same amount</b>. Cut each part into smaller parts: you get more parts, but the coloured amount stays the same.",
+    fig(D.fracBar(3, 2, "2/3") + D.fracBar(6, 4, "4/6") + D.fracBar(12, 8, "8/12"), `${frac(2, 3)} = ${frac(4, 6)} = ${frac(8, 12)}: the same amount is coloured`, "wide")) +
+  sec("Finding a missing number",
+    `Whatever you do to the bottom, do the same to the top. <b>Multiply</b> to make bigger numbers, <b>divide</b> to make smaller ones.<ol class="learn-steps">
+      <li>${frac(3, 5)} = ${frac("□", 40)}: How do you get from 5 to 40? 40 ÷ 5 = <b>8</b>, so it's × 8. Do the same to the top: 3 × 8 = <b>24</b>.</li>
+      <li>${frac(14, 35)} = ${frac(2, "□")}: How do you get from 14 to 2? 14 ÷ 2 = <b>7</b>, so it's ÷ 7. Do the same to the bottom: 35 ÷ 7 = <b>5</b>.</li></ol>`) +
+  sec("Don't add!",
+    `Adding the same number to the top and bottom does <b>not</b> work. ${frac(1, 2)} → ${frac(2, 3)} (adding 1 to both) is a different amount. To check a choice, ask: were the top and bottom <b>multiplied</b> by the same number? ${frac(4, 10)}: 2 × 2 = 4 and 5 × 2 = 10. Yes, so ${frac(4, 10)} = ${frac(2, 5)}. ${frac(4, 7)}: no.`,
+    fig(D.fracBar(2, 1, "1/2") + D.fracBar(3, 2, "2/3"), `${frac(1, 2)} and ${frac(2, 3)} are not the same`, "wide")) +
+  sec("Simplest form",
+    `To <b>simplify</b>, divide the top and bottom by the same number. Keep going until the top and bottom are not in the same times table (except the 1 times table). ${TYPE_FRAC}<ol class="learn-steps">
+      <li>${frac(18, 24)}: both are even, ÷ 2 → ${frac(9, 12)}</li>
+      <li>${frac(9, 12)}: both are in the 3 times table, ÷ 3 → ${frac(3, 4)}</li>
+      <li>Nothing divides 3 and 4 again, so ${frac(3, 4)} is the simplest form.</li></ol>`);
+
+addSub.learn = () =>
+  sec("Same bottom number: add the tops",
+    `When the bottom numbers are the same, the parts are the same size, so just count them. <b>Add the top numbers</b> and <b>keep the bottom number</b>. Don't add the bottoms! ${TYPE_FRAC}`,
+    fig(D.fracBar(15, 4, "4/15") + D.fracBar(15, 7, "7/15") + D.fracBar(15, 11, "11/15"), `${frac(4, 15)} + ${frac(7, 15)} = ${frac(11, 15)}: 4 + 7 = 11, the bottom stays 15`, "wide")) +
+  sec("Subtracting",
+    `Take away the top numbers and keep the bottom: ${frac(13, 15)} − ${frac(6, 15)} = ${frac(7, 15)}, because 13 − 6 = 7.`) +
+  sec("One whole",
+    `A whole is all the parts: 1 = ${frac(8, 8)} = ${frac(5, 5)} = ${frac(10, 10)}. So to work out 1 − ${frac(4, 15)}, change the 1 into ${frac(15, 15)}: ${frac(15, 15)} − ${frac(4, 15)} = ${frac(11, 15)}.`,
+    fig(D.fracBar(15, 15, "1"), `1 whole = ${frac(15, 15)}`, "wide") + fig(D.fracBar(15, 11, "11/15"), `Take 4 away: ${frac(11, 15)} left`, "wide")) +
+  sec("Three fractions",
+    `Work from left to right, one step at a time: ${frac(3, 20)} + ${frac(9, 20)} − ${frac(5, 20)}. First 3 + 9 = 12, then 12 − 5 = 7, so the answer is ${frac(7, 20)}.`) +
+  sec("A missing part",
+    `${frac(4, 15)} + ${frac("□", 15)} = ${frac(13, 15)}: what do you add to 4 to make 13? Take away to find it: 13 − 4 = 9. Type just the missing number, <b>9</b>.`);
+
+ofAmount.learn = () =>
+  sec("A unit fraction of an amount",
+    `A <b>unit fraction</b> has 1 on top, like ${frac(1, 4)}. To find ${frac(1, 4)} of 12, share 12 into 4 equal groups. One group is 3. So you just <b>divide by the bottom number</b>: 12 ÷ 4 = 3.`,
+    fig(groupsPic(12, 4, 1), `${frac(1, 4)} of 12 = 3`, "wide")) +
+  sec("Any fraction of an amount",
+    `<ol class="learn-steps"><li><b>Divide by the bottom number</b> to find one part.</li><li><b>Multiply by the top number</b> because you want that many parts.</li></ol>
+      ${frac(3, 4)} of 12: 12 ÷ 4 = 3, then 3 × 3 = 9.`,
+    fig(groupsPic(12, 4, 3), `${frac(3, 4)} of 12 = 9: 3 of the 4 groups`, "wide")) +
+  sec("What is left?",
+    `Read the question carefully. If it asks how many are <b>left</b>, or how many are <b>not</b> something, find the fraction first, then take it away from the whole. A shop has 30 apples and sells ${frac(2, 3)} of them: 30 ÷ 3 = 10, 10 × 2 = 20 sold, so 30 − 20 = <b>10</b> are left.`) +
+  sec("Working backwards",
+    `${frac(1, 5)} of a number is 6. That means the number is cut into 5 equal parts and each part is 6. So <b>multiply</b>: 6 × 5 = 30.`,
+    fig(boxesPic(5, 6), `5 parts of 6 make 30`, "wide"));
+
+tenths.learn = () =>
+  sec("Tenths",
+    `Cut 1 whole into 10 equal parts: each part is <b>one tenth</b>, ${frac(1, 10)} = 0.1. The first digit after the <b>decimal point</b> is the tenths. ${TYPE_DEC}`,
+    fig(D.fracBar(10, 3), `3 parts out of 10: ${frac(3, 10)} = 0.3`, "wide") + fig(D.decimalChart([["0.3", "3 tenths"]]), "")) +
+  sec("Hundredths",
+    `Cut 1 whole into 100 equal parts: each is <b>one hundredth</b>, ${frac(1, 100)} = 0.01. The second digit after the point is the hundredths.`,
+    fig(D.hundredSquare(23), `${frac(23, 100)} = 0.23: 2 whole rows (2 tenths) and 3 more squares (3 hundredths)`) +
+    fig(D.decimalChart([["0.23", "23 hundredths"]]), "")) +
+  sec("Don't forget the 0",
+    `${frac(7, 100)} is 7 hundredths, so the 7 goes in the hundredths place and a 0 holds the tenths place: 0.07, not 0.7.`,
+    fig(D.decimalChart([["0.7", "7 tenths"], ["0.07", "7 hundredths"]]), "")) +
+  sec("Halves and quarters",
+    `Learn these by heart. ${frac(1, 2)} = ${frac(50, 100)} = 0.5 · ${frac(1, 4)} = ${frac(25, 100)} = 0.25 · ${frac(3, 4)} = ${frac(75, 100)} = 0.75`,
+    fig(D.hundredSquare(25), frac(1, 4) + " = 0.25") + fig(D.hundredSquare(50), frac(1, 2) + " = 0.5") + fig(D.hundredSquare(75), frac(3, 4) + " = 0.75")) +
+  sec("Counting in tenths and hundredths",
+    `<ol class="learn-steps"><li>Up in tenths: 0.8, 0.9, <b>1.0</b>. 10 tenths make a whole.</li><li>Up in hundredths: 2.98, 2.99, <b>3.00</b>.</li><li>Down in tenths: 1.1, 1.0, <b>0.9</b>.</li><li>Down in hundredths: 3.01, 3.00, <b>2.99</b>.</li></ol>`,
+    fig(D.numberLine(.6, 1.4, .1, [{ v:1, cls:"end", label:"1.0" }]), "Counting in tenths across 1: 0.8, 0.9, 1.0, 1.1, 1.2", "wide")) +
+  sec("How many tenths? How many hundredths?",
+    "1 whole = <b>10 tenths</b>, and 1 tenth = <b>10 hundredths</b>. In 6.3, the 6 wholes are 60 tenths. Add the 3 tenths: 60 + 3 = <b>63 tenths</b>. And 0.8 = 0.80 = <b>80 hundredths</b>.");
+
+divide.learn = () =>
+  sec("÷ 10: one place to the right",
+    `When you divide by 10, every digit moves <b>one place to the right</b>: tens become ones, and ones become tenths. ${TYPE_DEC}`,
+    fig(D.decimalChart([[46, ""], ["4.6", "÷ 10"]]), "46 ÷ 10 = 4.6", "wide")) +
+  sec("÷ 100: two places to the right",
+    "When you divide by 100, every digit moves <b>two places to the right</b>. If the ones place is empty, write a 0 there. If the tenths place is empty, write a 0 there too: 8 ÷ 100 = 0.08.",
+    fig(D.decimalChart([[46, ""], ["0.46", "÷ 100"]]), "46 ÷ 100 = 0.46") + fig(D.decimalChart([[8, ""], ["0.08", "÷ 100"]]), "8 ÷ 100 = 0.08")) +
+  sec("Tenths ÷ 10",
+    "Every digit moves one place to the right. Ones become tenths. Tenths become hundredths. So 5.2 ÷ 10 = 0.52.",
+    fig(D.decimalChart([["0.6", ""], ["0.06", "÷ 10"]]), "0.6 ÷ 10 = 0.06") + fig(D.decimalChart([["5.2", ""], ["0.52", "÷ 10"]]), "5.2 ÷ 10 = 0.52")) +
+  sec("What is a digit worth?",
+    "Look at the column the digit lands in: T = tens, O = ones, t = tenths, h = hundredths. In 4.6 the 4 is worth 4 <b>ones</b> and the 6 is worth 6 <b>tenths</b>. In 0.46 the 4 is worth 4 <b>tenths</b> and the 6 is worth 6 <b>hundredths</b>.") +
+  sec("Missing numbers",
+    `<ol class="learn-steps"><li>□ ÷ 10 = 7.2: use the inverse and multiply back. 7.2 × 10 = <b>72</b> (the digits move back to the left).</li>
+      <li>53 ÷ □ = 0.53: count how many places the digits moved. Two places, so it was <b>÷ 100</b>. One place would be ÷ 10.</li></ol>`);
+
+compare.learn = () =>
+  sec("Rounding to the nearest whole number",
+    "Look at the <b>tenths</b> digit (just after the point). 1, 2, 3 or 4: round <b>down</b> (the whole number stays). 5, 6, 7, 8 or 9: round <b>up</b> to the next whole number. Exactly halfway, like 6.5, rounds up to 7.",
+    fig(D.numberLine(6, 7, .1, [{ v:6.3, cls:"start", label:"6.3" }, { v:6.8, cls:"start", label:"6.8" }], 5), "6.3 is nearer to 6, so it rounds to 6. 6.8 is nearer to 7, so it rounds to 7.", "wide")) +
+  sec("Comparing: look at the places",
+    "Compare the <b>whole numbers</b> first. If they are the same, compare the <b>tenths</b>, then the <b>hundredths</b>. 0.4 is bigger than 0.38: 4 tenths beat 3 tenths. Don't be tricked because 38 looks bigger than 4!",
+    fig(D.decimalChart([["0.4", "4 tenths"], ["0.38", "3 tenths, 8 hundredths"]]), "")) +
+  sec("Make them the same length",
+    "A 0 on the end doesn't change a decimal: 0.4 = 0.40, and 0.5 = 0.50. Write both with two digits after the point, then compare: 0.40 and 0.38, and 40 hundredths is more than 38 hundredths.") +
+  sec("<, > and =",
+    "<b>&gt;</b> means <b>greater than</b> (bigger) and <b>&lt;</b> means <b>less than</b> (smaller). The open side always faces the bigger number: 0.4 &gt; 0.38, and 0.38 &lt; 0.4. Use <b>=</b> when they are the same amount, like 0.5 = 0.50.") +
+  sec("Largest and smallest",
+    "Put them in order using the same steps: whole numbers first, then tenths, then hundredths.",
+    fig(D.decimalChart([["0.99", ""], ["1.09", ""], ["1.2", ""], ["1.21", ""]]), "Smallest to largest: 0.99, 1.09, 1.2 (= 1.20), 1.21"));
+
+moneyMeasures.learn = () =>
+  sec("Pounds and pence",
+    `<b>£1 = 100p</b>. The pounds go before the point and the pence after it. The pence always have 2 digits: £6.08 = 608p, and 75p = £0.75. The £ or p sign is already there, so just type the number. ${TYPE_DEC}`,
+    fig(D.coins([200, 200, 200, 5, 2, 1]), "£6.08 = 608p")) +
+  sec("Adding money",
+    "<b>Line up the decimal points</b> and add like whole numbers. Or change to pence: £2.36 + £1.48 = 236p + 148p = 384p = £3.84.",
+    fig(colDone("2.36", "+", "1.48", "3.84"), "Points lined up, and the point goes straight down into the answer")) +
+  sec("Change",
+    `<b>Change</b> is the money you get back. Change = what you pay − the price. You can <b>count up</b> from the price:<ol class="learn-steps">
+      <li>A toy costs £3.70 and you pay £5.</li>
+      <li>£3.70 → £4 is 30p. £4 → £5 is £1.</li>
+      <li>30p + £1 = <b>£1.30</b> change. (In pence: 500 − 370 = 130p.)</li>
+      <li>Paying with £10 or £20? Keep hopping: £6.45 → £7 is 55p, £7 → £20 is £13. Change: <b>£13.55</b>.</li></ol>`) +
+  sec("Two steps",
+    "Buying two things? <b>Step 1:</b> add the prices to find the total. <b>Step 2:</b> take the total away from what you paid.") +
+  sec("Metres and kilograms",
+    "Decimals in measures work just like money: line up the points. A 6.4 m ribbon has 1.7 m and 0.9 m cut off: 1.7 + 0.9 = 2.6, then 6.4 − 2.6 = <b>3.8 m</b>. For kg, write both with 2 digits after the point: 3.20 − 0.85 = <b>2.35 kg</b>.",
+    fig(colDone("3.20", "−", "0.85", "2.35"), "3.20 − 0.85, points lined up"));
+
 Y4.TOPICS.push({ id:"fractions", title:"Fractions & Decimals", emoji:"🍕",
   skills:[equivalent, addSub, ofAmount, tenths, divide, compare, moneyMeasures] });
 })();

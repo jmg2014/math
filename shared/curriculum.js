@@ -24,7 +24,7 @@ Y4.CURRICULUM = [
     ["⭐ Know all times tables up to 12 × 12, plus the matching division facts", ["TT", "md-div"]],
     ["Multiply and divide mentally using known and derived facts, including × 0, × 1, ÷ 1 and three numbers", ["md-mental", "md-special"]],
     ["Use factor pairs, and know that order doesn't matter in multiplication", ["md-factors", "md-mental"]],
-    ["Multiply 2-digit and 3-digit numbers by a 1-digit number using the written method", ["md-written"]],
+    ["Multiply 2-digit and 3-digit numbers by a 1-digit number using the written method", ["md-written", "md-shortdiv"]],
     ["Solve multiplying-and-adding problems: splitting numbers, scaling and correspondence (outfits, 3 cakes between 10 children)", ["md-problems", "md-sharing"]]
   ]},
   { title:"Fractions and decimals", topic:"fractions", lines:[

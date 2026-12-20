@@ -141,6 +141,48 @@ const written = {
   }
 };
 
+/* ---------- Short division ("bus stop"), exact answers ---------- */
+/* each step: digits so far → how many times the divisor fits, and what is exchanged into the next digit */
+function shortDivSteps(n, m){
+  const D = String(n).split("").map(Number), ans = [], carries = [0], steps = [];
+  let rem = 0;
+  D.forEach((d, i) => {
+    const cur = rem * 10 + d, q = Math.floor(cur / m);
+    rem = cur - q * m;
+    ans.push(q);
+    if (i < D.length - 1) carries.push(rem);
+    steps.push(`${cur} ÷ ${m} = ${q}${rem ? `, ${rem} left over` : ""}`);
+  });
+  return { ans:ans.join(""), carries, steps };
+}
+const shortDiv = {
+  id:"md-shortdiv", name:"Short division", emoji:"🚌",
+  desc:"Divide with the bus stop method. Work from the left: divide each digit, write the answer on top, and move anything left over to the next digit.",
+  levels:[
+    { name:"Nothing left over", desc:"Like 84 ÷ 4 or 693 ÷ 3" },
+    { name:"Carry to the next digit", desc:"Like 72 ÷ 3" },
+    { name:"3-digit numbers", desc:"Like 432 ÷ 6 or 216 ÷ 8" }
+  ],
+  make(lv){
+    let n, m;
+    if (lv === 1){                                   // every digit divides exactly
+      m = rnd(2, 4);
+      const digits = Math.random() < .6 ? 2 : 3, q = [rnd(1, Math.floor(9 / m))];
+      for (let i = 1; i < digits; i++) q.push(rnd(0, Math.floor(9 / m)));
+      n = +q.map(x => x * m).join("");
+      if (n % m) n = m * 11;
+    } else if (lv === 2){                            // 2-digit, the tens don't divide exactly
+      do { m = rnd(2, 9); n = m * rnd(12, Math.floor(99 / m)); } while (n > 99 || Math.floor(n / 10) % m === 0);
+    } else {                                         // 3-digit, at least one exchange
+      do { m = rnd(3, 9); n = m * rnd(12, Math.floor(999 / m)); } while (n < 100 || n > 999 || shortDivSteps(n, m).carries.every(c => !c));
+    }
+    const q = n / m, w = shortDivSteps(n, m);
+    return { text:`${n} ÷ ${m} =`, picture:Y4.draw.shortDiv(n, m), answer:q, maxLen:3, key:`${n}/${m}`,
+      explain:`${n} ÷ ${m} = <b>${q}</b><span class="why">${w.steps.join(" · ")}</span>${Y4.draw.shortDiv(n, m, w.ans, w.carries)}`,
+      solution:`${n} ÷ ${m} = ${q}` };
+  }
+};
+
 /* ---------- Sharing problems ("3 cakes shared between 10 children") ---------- */
 const THINGS = [
   { one:"cake", many:"cakes", shape:"round" }, { one:"pizza", many:"pizzas", shape:"round" },
@@ -280,6 +322,176 @@ const problemsMD = {
   }
 };
 
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const { sec, fig, cards, BREAK } = Y4.learn;
+/* an array: rows × cols squares, all coloured */
+const arr = (r, c) => { const cells = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) cells.push([i, j]); return Y4.draw.gridShape(cells, r, c); };
+/* a finished column sum (same layout as Y4.draw.column, with the answer row filled in).
+   carry (optional): carried digits, one per column counted from the ones (0 = none), written small under the answer */
+function colDone(top, op, bottom, ans, carry){
+  const A = String(top), B = String(bottom), R = String(ans), w = Math.max(A.length, B.length, R.length) + 1;
+  const row = (s, lead, cls) => {
+    const cells = [];
+    for (let i = 0; i < w - s.length; i++) cells.push(i === 0 && lead ? lead : "");
+    return `<div class="${cls || ""}">${cells.concat(s.split("")).map((c, i) => `<span class="${i === 0 && lead ? "op" : ""}">${c}</span>`).join("")}</div>`;
+  };
+  const small = carry ? `<div class="cs-carry">${Array.from({ length:w }, (_, i) => { const v = carry[w - 1 - i]; return `<span>${v ? `<small class="cs-s">${v}</small>` : "\u200b"}</span>`; }).join("")}</div>` : "";
+  return `<div class="colsum">${row(A)}${row(B, op, "u")}${row(R, "", "colans")}${small}</div>`;
+}
+/* bars to compare: each row is [label, blocks]; one block is the same size in every row */
+function blocks(rows){
+  const u = 120, x0 = 96, h = 40, gap = 14, W = x0 + u * Math.max(...rows.map(r => r[1])) + 4, H = rows.length * (h + gap);
+  let s = "";
+  rows.forEach(([lab, k], r) => {
+    const y = r * (h + gap) + 6;
+    s += `<text x="${x0 - 10}" y="${y + h / 2 + 6}" class="fb-lab">${lab}</text>`;
+    for (let i = 0; i < k; i++) s += `<rect class="pie on" x="${x0 + i * u}" y="${y}" width="${u - 3}" height="${h}" rx="3"/>`;
+  });
+  return `<div class="fbar"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg></div>`;
+}
+
+divFacts.learn = () =>
+  sec("Times tables backwards",
+    "Division is the <b>inverse</b> of multiplication: it undoes it. One times-table fact gives you two division facts.",
+    fig(arr(3, 4), "3 rows of 4: 3 × 4 = 12, so 12 ÷ 3 = 4 and 12 ÷ 4 = 3")) +
+  sec("How to work out 56 ÷ 7",
+    "Ask: <b>how many 7s make 56?</b> Count up in 7s until you reach 56, or think of the times-table fact you know.",
+    fig(Y4.draw.numberLine(0, 56, 7, [{ v:0, cls:"start" }, 7, 14, 21, 28, 35, 42, 49].map(v => typeof v === "number" ? { v } : v).concat([{ v:56, cls:"end" }]), 1), "7, 14, 21, 28, 35, 42, 49, 56: that's 8 sevens, so 56 ÷ 7 = 8", "wide")) +
+  sec("Missing numbers",
+    `Turn it round and use the fact you know:<ol class="learn-steps">
+      <li>□ ÷ 4 = 9: the missing number is <b>9 × 4</b> = 36.</li>
+      <li>35 ÷ □ = 5: what times 5 makes 35? 7 × 5 = 35, so □ = <b>7</b>.</li>
+      <li>6 × □ = 54: work out <b>54 ÷ 6</b> = 9.</li></ol>`);
+
+special.learn = () =>
+  sec("Multiplying by 0",
+    "8 × 0 means 8 groups of nothing, which is nothing. <b>Anything × 0 = 0</b>, and 0 × anything = 0. If you share out 0, everyone gets 0, so <b>0 ÷ anything = 0</b>.") +
+  sec("Multiplying and dividing by 1",
+    "8 × 1 means one group of 8, so it's still 8. <b>Anything × 1</b> or <b>1 × anything</b> stays the same. Dividing by 1 is sharing with just one person, who gets it all: <b>anything ÷ 1</b> stays the same.") +
+  sec("A number ÷ itself",
+    "Share 6 sweets between 6 children and each gets 1. <b>A number ÷ itself = 1</b>.",
+    fig(arr(1, 6), "6 ÷ 6 = 1")) +
+  sec("Three numbers",
+    "Multiply <b>two of them first</b>, then multiply that answer by the third number.",
+    cards([["", "3 × 2 × 4", "3 × 2 = 6, then 6 × 4 = 24"]])) +
+  sec("Clever order",
+    "The order doesn't matter when you multiply, so <b>pick the easiest pair first</b>. Look for two numbers that <b>multiply</b> to make 10, 20, 30 or 40, like 2 × 5, 4 × 5, 5 × 6, 5 × 8, 2 × 10 or 3 × 10. Multiplying by a tens number is easy: 2 × 9 = 18, so 20 × 9 = 180.",
+    cards([["", "5 × 7 × 2", "Do 5 × 2 = 10 first, then 10 × 7 = 70"],
+           ["", "4 × 9 × 5", "Do 4 × 5 = 20 first, then 20 × 9 = 180"]]));
+
+mental.learn = () =>
+  sec("Swap the order",
+    "The order doesn't matter when you multiply: 3 × 5 and 5 × 3 are both 15. Turn the array round and it's still the same number of squares.",
+    fig(arr(3, 5), "3 rows of 5 = 15") + fig(arr(5, 3), "5 rows of 3 = 15")) +
+  sec("× 10 and × 100",
+    "<b>× 10</b>: every digit moves <b>one place</b> to the left, and a 0 fills the ones. <b>× 100</b>: every digit moves <b>two places</b> to the left.",
+    fig(Y4.draw.table(["", "Th", "H", "T", "O"], [["36", "", "", "3", "6"], ["36 × 10", "", "3", "6", "0"], ["36 × 100", "3", "6", "0", "0"]]), "", "wide")) +
+  sec("Tens: use a fact you know",
+    "If you know 3 × 4 = 12, then 30 × 4 is <b>ten times bigger</b>: 120. It works for dividing too: 12 ÷ 4 = 3, so 120 ÷ 4 = 30.",
+    cards([["", "30 × 4", "3 × 4 = 12, so 30 × 4 = 120"],
+           ["", "4 × 30", "4 × 3 = 12, so 4 × 30 = 120"],
+           ["", "280 ÷ 7", "28 ÷ 7 = 4, so 280 ÷ 7 = 40"]], "three")) +
+  sec("Hundreds",
+    "Cover up the 0s to find a fact you know: 3200 ÷ 8 → 32 ÷ 8 = 4. Then put the two 0s back: <b>400</b>.",
+    cards([["", "500 × 3", "5 × 3 = 15, so 500 × 3 = 1500"],
+           ["", "3200 ÷ 8", "32 ÷ 8 = 4, so 3200 ÷ 8 = 400"]])) +
+  sec("Use the fact you're given",
+    "If a question tells you 16 × 5 = 80, you don't need to work anything out. Swap the order: <b>5 × 16 = 80</b> too. Division undoes multiplication: <b>80 ÷ 5 = 16</b>.");
+
+factors.learn = () =>
+  sec("Factors and factor pairs",
+    "A <b>factor pair</b> is two numbers that multiply to make a number. Each array below has 12 squares, so 1 × 12, 2 × 6 and 3 × 4 are the factor pairs of 12. The numbers in them (1, 2, 3, 4, 6, 12) are its <b>factors</b>.",
+    fig(arr(1, 12), "1 × 12", "wide") + fig(arr(2, 6), "2 × 6") + fig(arr(3, 4), "3 × 4")) +
+  sec("A missing factor",
+    "For 7 × □ = 28, ask: <b>how many 7s make 28?</b> Count in 7s (7, 14, 21, 28) or work out 28 ÷ 7. The missing factor is 4.") +
+  sec("Is it a factor?",
+    "Try dividing. If it goes in <b>exactly</b>, with nothing left over, it's a factor. If there's a remainder, it isn't.",
+    cards([["", "Is 5 a factor of 35?", "<b>Yes</b>: 5 × 7 = 35"],
+           ["", "Is 4 a factor of 30?", "<b>No</b>: 4 × 7 = 28 and 4 × 8 = 32. 30 ÷ 4 = 7 remainder 2"]])) +
+  sec("Finding all the pairs",
+    "Start with 1 and try 1, 2, 3, 4… in order. <b>Stop when the pair turns round</b> and you'd get one you already have. Don't forget 1 × the number! For a big number, use short division to test: 96 ÷ 6 = 16, nothing left over, so 6 × 16 is a pair.",
+    fig(Y4.draw.table(["Try", "Does it go into 14?"], [["1", "1 × 14 ✓"], ["2", "2 × 7 ✓"], ["3, 4, 5, 6", "no"], ["7", "7 × 2: that's 2 × 7 again, stop!"]]), "14 has 2 factor pairs", "wide")) +
+  sec("Square numbers",
+    "Some numbers have a pair made of the same number twice, like 4 × 4 = 16. These are <b>square numbers</b>. Count 4 × 4 as <b>one</b> pair. After it the pairs turn round, so stop.");
+
+written.learn = () =>
+  sec("Set it out in columns",
+    "Write the big number on top and the one-digit number under its <b>ones</b>. Then multiply each digit, starting with the <b>ones</b>, then the tens, then the hundreds.",
+    fig(colDone(41, "×", 2, 82), "1 × 2 = 2, then 4 × 2 = 8")) +
+  sec("Carrying",
+    `If a column makes 10 or more, write the <b>ones digit</b> in that column and <b>carry</b> the tens into the next column. Add the carried number on after you multiply that column.<ol class="learn-steps">
+      <li>Ones: 8 × 3 = 24. Write 4, carry 2.</li>
+      <li>Tens: 5 × 3 = 15, and 15 + 2 = 17. This is the last column, so write all of 17.</li></ol>`,
+    fig(colDone(58, "×", 3, 174, [0, 2]), "58 × 3 = 174. The carried 2 is written small.")) +
+  sec("Three digits",
+    `Exactly the same, with one more column.<ol class="learn-steps">
+      <li>Ones: 6 × 7 = 42. Write 2, carry 4.</li>
+      <li>Tens: 2 × 7 = 14, and 14 + 4 = 18. Write 8, carry 1.</li>
+      <li>Hundreds: 1 × 7 = 7, and 7 + 1 = 8. Write 8.</li></ol>`,
+    fig(colDone(126, "×", 7, 882, [0, 4, 1]), "126 × 7 = 882")) +
+  sec("Typing your answer",
+    "Type the answer <b>ones first</b>, just like on paper. The digits fill the answer line from the right. For 174, type 4, then 7, then 1.") +
+  sec("Check by partitioning",
+    "Split the number into tens and ones, multiply each part, and add: 58 × 3 = 50 × 3 + 8 × 3 = 150 + 24 = 174.");
+
+shortDiv.learn = () =>
+  sec("The bus stop",
+    "The number you're dividing goes <b>inside</b> the bus stop. The number you divide by waits <b>outside</b>. Work from the left: divide <b>one digit at a time</b> and write each answer <b>on top</b> of that digit.",
+    fig(Y4.draw.shortDiv(66, 6), "66 ÷ 6 set out") + fig(Y4.draw.shortDiv(66, 6, "11"), "6 ÷ 6 = 1, then 6 ÷ 6 = 1")) +
+  sec("Left over? Exchange it",
+    `Sometimes a digit doesn't divide exactly. Write on top how many times it goes. Write the <b>left-over</b> as a small digit in front of the next digit. 1 ten left over is 10 ones.<ol class="learn-steps">
+      <li>7 ÷ 3 = 2, with 1 left over. Write 2 on top.</li>
+      <li>The 1 goes in front of the 5 to make 15.</li>
+      <li>15 ÷ 3 = 5. Write 5 on top.</li></ol>`,
+    fig(Y4.draw.shortDiv(75, 3, "25", [0, 1]), "75 ÷ 3 = 25")) +
+  sec("Too small? Write 0",
+    `If a digit is smaller than the number you divide by, it goes 0 times. Write 0 on top and exchange the whole digit into the next one.<ol class="learn-steps">
+      <li>1 ÷ 2 = 0, with 1 left over: 1 goes in front of the 3.</li>
+      <li>13 ÷ 2 = 6, with 1 left over: 1 goes in front of the 6.</li>
+      <li>16 ÷ 2 = 8.</li></ol>`,
+    fig(Y4.draw.shortDiv(136, 2, "068", [0, 1, 1]), "136 ÷ 2 = 68")) +
+  sec("Bigger left-overs",
+    `259 ÷ 7.<ol class="learn-steps">
+      <li>2 is too small, so write 0. The 2 goes in front of the 5 to make 25.</li>
+      <li>How many 7s fit in 25? Find the biggest fact that fits: 7 × 3 = 21. Write 3 on top.</li>
+      <li>25 − 21 = <b>4</b> left over. The 4 goes in front of the 9 to make 49.</li>
+      <li>49 ÷ 7 = 7. Answer: <b>37</b>.</li></ol>`,
+    fig(Y4.draw.shortDiv(259, 7, "037", [0, 2, 4]), "259 ÷ 7 = 37")) +
+  sec("Zeros in the answer",
+    "A 0 at the <b>front</b> of the answer doesn't count: 068 is just 68. But a 0 in the <b>middle</b> does! In 614 ÷ 2, the 1 is too small, so it goes 0 times and is exchanged into the 4.",
+    fig(Y4.draw.shortDiv(614, 2, "307", [0, 0, 1]), "6 ÷ 2 = 3 · 1 ÷ 2 = 0, 1 left over · 14 ÷ 2 = 7")) +
+  sec("Check it",
+    "Multiplication is the inverse of division. Multiply your answer by the number outside: 68 × 2 = 136 ✓");
+
+problemsMD.learn = () =>
+  sec("Groups and extras",
+    "Do it in <b>two steps</b>: multiply to count the full groups, then add the extras.",
+    cards([["", "Crates of 4 cartons: 3 crates and 2 more cartons", "Step 1: 3 × 4 = 12<br>Step 2: 12 + 2 = 14"]])) +
+  sec("Splitting a number",
+    "To multiply a 2-digit number, <b>split</b> it into tens and ones. Multiply each part, then add the two answers.",
+    cards([["", "26 × 4", "20 × 4 = 80, and 6 × 4 = 24.<br>80 + 24 = 104"]])) +
+  sec("Times as many",
+    "<b>“3 times as long”</b> means <b>× 3</b>, not + 3. The same for “times as heavy”, “times as tall” and “times as much”.",
+    fig(blocks([["pencil", 1], ["ruler", 3]]), "A pencil is 9 cm. A ruler is 3 times as long: 9 × 3 = 27 cm", "wide")) +
+  sec("How many combinations?",
+    "If you choose one of each, every choice of one thing goes with every choice of the other. <b>Multiply</b> the number of choices.",
+    fig(Y4.draw.table(["", "biscuit", "apple", "banana"], [["milk", "✓", "✓", "✓"], ["juice", "✓", "✓", "✓"]]), "2 drinks and 3 snacks: each ✓ is one choice, 2 × 3 = 6", "wide")) +
+  sec("Working backwards",
+    "If you know how many combinations there are, divide. There are 10 different snack boxes, each with one of 2 drinks and one snack. How many snacks are there? 2 × □ = 10, so □ = 10 ÷ 2 = 5 snacks.");
+
+sharing.learn = () =>
+  sec("Share one thing",
+    `Cut it into <b>equal parts</b>, one part for each person. 1 pizza shared between 5 friends: each friend gets 1 part out of 5, which is ${frac(1, 5)}.`,
+    fig(Y4.draw.shares(1, 5, true, "round"), `1 pizza between 5: ${frac(1, 5)} each`)) +
+  sec("Share more things",
+    `Cut <b>each</b> thing into equal parts, one for each person. Each person gets one part from every thing.`,
+    fig(Y4.draw.shares(2, 5, true, "round"), `2 cakes between 5: each gets 1 part from each cake, 2 parts of 5, ${frac(2, 5)}`, "wide")) +
+  sec("The quick way",
+    `Sharing is dividing: things ÷ people. The number of things goes on <b>top</b> and the number of people on the <b>bottom</b>.`,
+    cards([["", `2 ÷ 5 = ${frac(2, 5)}`, "2 cakes between 5 children"], ["", `3 ÷ 4 = ${frac(3, 4)}`, "3 bars between 4 friends"]])) +
+  sec("Working backwards",
+    `Each person got ${frac(3, 8)} of a pie. The <b>top</b> number tells you how many pies (3). The <b>bottom</b> number tells you how many people, because each pie was cut into one part for each person (8).`);
+
 Y4.TOPICS.push({ id:"multiply-divide", title:"Multiplication & Division", emoji:"➗",
-  skills:[divFacts, special, mental, factors, written, problemsMD, sharing] });
+  skills:[divFacts, special, mental, factors, written, shortDiv, problemsMD, sharing] });
 })();

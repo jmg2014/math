@@ -330,6 +330,149 @@ const estimate = {
   }
 };
 
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const { sec, fig, cards, BREAK } = Y4.learn;
+const D = Y4.draw;
+const lsPic = (pts, labels) => `<div style="max-width:320px;margin:0 auto">${D.labelledShape(pts, labels)}</div>`;   // labels stay readable
+const big = t => `<div style="font-size:2.4rem;line-height:1.1">${t}</div>`;           // an emoji picture for a card
+
+convert.learn = () =>
+  sec("The facts to know",
+    "Each question uses one of these. <b>Kilo</b> means 1000: 1 km = 1000 m and 1 kg = 1000 g. Time is different: there are <b>60</b> minutes in an hour, not 100.",
+    fig(D.table(["", "Facts"], [
+      ["Length", "1 cm = 10 mm<br>1 m = 100 cm<br>1 km = 1000 m"],
+      ["Mass", "1 kg = 1000 g"],
+      ["Capacity", "1 l = 1000 ml"],
+      ["Time", "1 minute = 60 seconds<br>1 hour = 60 minutes<br>1 day = 24 hours<br>1 week = 7 days<br>1 year = 12 months"]]), "", "wide")) +
+  sec("Big unit to small unit, or back",
+    `<ol class="learn-steps">
+      <li><b>Big → small</b>: you need lots of the small unit, so <b>multiply</b>. 12 m = 12 × 100 = <b>1200 cm</b>.</li>
+      <li><b>Small → big</b>: you need fewer of the big unit, so <b>divide</b>. 6000 ml = 6000 ÷ 1000 = <b>6 l</b>.</li></ol>`,
+    fig(D.ruler(3, 0, 1, "bar"), "1 cm has 10 small marks: 1 cm = 10 mm")) +
+  sec("Mixed units",
+    `Change the big part, then add the small part. 4 kg 50 g: 4 kg = 4000 g, and 4000 + 50 = <b>4050 g</b>.<br>
+     Going back: 200 minutes = □ hours □ minutes. 3 hours = 180 minutes, and 200 − 180 = <b>20</b>, so 3 hours 20 minutes.`) +
+  sec("Watch out",
+    "2 m 7 cm is <b>207 cm</b>, not 27 cm: 2 m is 200 cm. And 1 hour 30 minutes is <b>90 minutes</b>, not 130: an hour is 60 minutes.") +
+  sec("Decimals",
+    "0.5 is a half. 0.25 is a quarter. 0.75 is three quarters. Half of 1000 m is 500 m, so 4.5 km = 4000 m + 500 m = <b>4500 m</b>. 0.1 km = 100 m, so 0.4 km = <b>400 m</b>. For metres: 0.4 m = <b>40 cm</b>.",
+    fig(D.numberLine(0, 1000, 50, [{ v:100, label:"0.1" }, { v:250, label:"0.25" }, { v:500, label:"0.5" }, { v:750, label:"0.75" }], 5),
+      "1 km = 1000 m, so 0.5 km = 500 m. It works the same for 1 m = 100 cm: 0.5 m = 50 cm.", "wide")) +
+  sec("Decimals going back",
+    "Small unit to big unit: split off the whole units first. 7250 ml = 7000 ml + 250 ml. 7000 ml = 7 l, and 250 ml is a quarter of a litre (0.25). So 7250 ml = <b>7.25 l</b>. 650 cm = 6 m and 50 cm = <b>6.5 m</b>. Tap “Decimal point .” to type the point.") +
+  sec("Which is longer, heavier or more?",
+    "Don't just look at the bigger number. First change both to the <b>same unit</b>, then compare. 1.75 kg or 1900 g? 1.75 kg = 1750 g, and 1750 < 1900, so <b>1900 g</b> is heavier.");
+
+/* the L shape used in both perimeter and area: 10 wide, 8 tall, a 4 × 3 corner cut from the top right */
+const L_PTS = [[0, 0], [6, 0], [6, 3], [10, 3], [10, 8], [0, 8]];
+const L_GRID = [[0,0],[0,1],[1,0],[1,1],[2,0],[2,1],[2,2],[2,3]];          // an L on squares: 4 + 2 + 2… rows
+perimeter.learn = () =>
+  sec("All the way round",
+    "The <b>perimeter</b> is the distance all the way round the edge, like walking round a field. On squares, count the sides of the squares along the thick edge. Each one is 1 cm (or 1 m).",
+    fig(onGrid(rectCells(8, 2), 8, 2), "8 + 2 + 8 + 2 = 20 cm", "wide")) +
+  sec("Shapes with corners cut out",
+    "Count every square side on the thick edge, even the short ones that go in. Put your finger where you start so you don't count any side twice.",
+    fig(onGrid(L_GRID, 4, 3), "2 + 2 + 2 + 1 + 4 + 3 = 14 cm")) +
+  sec("Rectangles and squares with lengths",
+    "Opposite sides of a rectangle are the same length, so add both lengths twice: 9 + 4 + 9 + 4 = <b>26 m</b>. A square has 4 equal sides, so multiply: a 6 cm square is 4 × 6 = <b>24 cm</b>.",
+    fig(lsPic([[0, 0], [9, 0], [9, 4], [0, 4]], ["9 m", "4 m", null, null]), "Only two sides are labelled", "wide")) +
+  sec("L shapes: find the missing sides",
+    `<ol class="learn-steps">
+      <li>Top: the bottom is 10 cm, take away the 4 cm step: 10 − 4 = <b>6 cm</b>.</li>
+      <li>Right: the left is 8 cm, take away the 3 cm step: 8 − 3 = <b>5 cm</b>.</li>
+      <li>Add all six sides: 6 + 3 + 4 + 5 + 10 + 8 = <b>36 cm</b>.</li></ol>`,
+    fig(lsPic(L_PTS, ["? cm", "3 cm", ["4 cm", "in"], "? cm", "10 cm", "8 cm"]), "Not drawn to scale", "wide")) +
+  sec("Working backwards",
+    "A rectangle has a perimeter of 30 cm and one side is 10 cm. Two sides of 10 cm make 20 cm. 30 − 20 = 10 cm is left for the other two sides, so each is 10 ÷ 2 = <b>5 cm</b>.") +
+  sec("Perimeter is not area",
+    "Perimeter is the edge, like a fence round a garden. Area is the space inside, like the grass. Don't count the squares inside for perimeter.");
+
+area.learn = () =>
+  sec("Count the squares inside",
+    "<b>Area</b> is how much flat space a shape covers. Count the squares inside it. Each square is <b>1 cm²</b>: 1 square centimetre.",
+    fig(onGrid(rectCells(4, 3), 4, 3), "12 squares: area 12 cm²")) +
+  sec("Rows × columns",
+    "For a rectangle you don't have to count one by one. It has 3 rows of 4 squares: 3 × 4 = <b>12 cm²</b>.") +
+  sec("Shapes with corners cut out",
+    "Count the squares row by row and add them up. Or: count the whole rectangle, then take away the missing squares.",
+    fig(onGrid(L_GRID, 4, 3), "2 + 2 + 4 = 8 cm². Or 3 × 4 = 12, take away 4 missing = 8 cm².")) +
+  sec("Rectangles with lengths",
+    "Imagine the squares inside. A rectangle 7 cm by 4 cm would hold 4 rows of 7 squares: 7 × 4 = <b>28 cm²</b>. Write the answer in cm², not cm.",
+    fig(lsPic([[0, 0], [7, 0], [7, 4], [0, 4]], ["7 cm", "4 cm", null, null]), "", "wide")) +
+  sec("L shapes with lengths",
+    `<ol class="learn-steps">
+      <li>The whole rectangle: 10 × 8 = <b>80</b>.</li>
+      <li>The missing corner: 4 × 3 = <b>12</b>.</li>
+      <li>Take it away: 80 − 12 = <b>68 cm²</b>.</li></ol>`,
+    fig(lsPic(L_PTS, [null, "3 cm", ["4 cm", "in"], null, "10 cm", "8 cm"]), "Not drawn to scale", "wide")) +
+  sec("Area is not perimeter",
+    "Area is the space <b>inside</b> (cm²). Perimeter is the distance <b>round the edge</b> (cm). The 4 by 3 rectangle at the top has area 12 cm² but perimeter 4 + 3 + 4 + 3 = 14 cm.");
+
+time.learn = () =>
+  sec("The two hands",
+    "The <b>short hand</b> shows the hour. The <b>long hand</b> shows the minutes: count in <b>5s</b> round the numbers, 1 is 5 minutes, 2 is 10, 3 is 15… 6 is 30.",
+    fig(D.clock(4, 25), "Short hand just past 4, long hand on 5: 5 × 5 = 25 minutes. <b>4:25</b>")) +
+  sec("Past and to",
+    "Before the long hand reaches 6, say <b>past</b>: 2:15 is quarter past 2. After 6, say <b>to</b> the next hour: 2:45 is quarter to 3 (15 minutes before 3). Write the hour the short hand has gone past, even if it's nearly at the next number.",
+    fig(D.clock(2, 15), "quarter past 2 = <b>2:15</b>") + fig(D.clock(2, 30), "half past 2 = <b>2:30</b>") + BREAK +
+    fig(D.clock(2, 45), "quarter to 3 = <b>2:45</b>") + fig(D.clock(2, 40), "20 minutes to 3 = <b>2:40</b>")) +
+  sec("To the minute, and typing it",
+    "Count in 5s up to the last number the long hand passed, then count on the little marks one at a time. Type the hours, tap <b>“Colon :”</b>, then the minutes: 10:38. Under 10 minutes, type the 0: 4:05.",
+    fig(D.clock(10, 38), "Past the 7: 35, then 3 more marks: 38. <b>10:38</b>")) +
+  sec("am, pm and 24-hour time",
+    "<b>am</b> is from midnight to midday, <b>pm</b> is from midday to midnight. From 1 pm onwards, <b>add 12</b> to the hour (12 midday stays 12:00). Going back, <b>take 12 away</b> and write pm. Morning times stay the same.",
+    fig(D.table(["12-hour", "24-hour"], [["7:10 am", "07:10"], ["12:00 midday", "12:00"], ["1:00 pm", "13:00"], ["3:37 pm", "15:37"], ["11:50 pm", "23:50"]]), "", "wide")) +
+  sec("How many minutes from … to …?",
+    "Count on to the next o'clock, then on to the end. From 8:47 to 9:12: 8:47 → 9:00 is <b>13</b> minutes, 9:00 → 9:12 is <b>12</b> minutes, 13 + 12 = <b>25 minutes</b>.") +
+  sec("What time will it end?",
+    "Add the hours first, then the minutes. If the minutes go past 60, cross into the next hour. 13:48 + 1 hour 25 minutes: 13:48 + 1 hour = 14:48, then 12 minutes gets to 15:00 and 13 more makes <b>15:13</b>.") +
+  sec("Which kind of time?",
+    "If the question uses 24-hour time, answer in 24-hour time too. With a clock picture, read the clock first, then add on.");
+
+const coinsOf = l => D.coins(l);
+moneySkill.learn = () =>
+  sec("Coins and notes",
+    "<b>£1 = 100p</b>. These are the coins and notes.",
+    fig(coinsOf([1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]), "£5 and £10 are notes; the rest are coins", "wide")) +
+  sec("Counting money",
+    "Start with the biggest and count on. For £1 or more, type the pounds, tap <b>“Decimal point .”</b>, then the pence: £1.05 is <b>1.05</b>, not 1.5. Under £1, just type the pence.",
+    fig(coinsOf([200, 50, 20, 5, 2]), "£2, £2.50, £2.70, £2.75, <b>£2.77</b>", "wide")) +
+  sec("Adding prices",
+    "Change every price into pence, add, then change back. £0.48 is 48p. £1.96 + £0.48 = 196p + 48p = 244p = <b>£2.44</b>.") +
+  sec("Lots of the same price",
+    "Multiply in pence. 3 comics at £1.37: 137 × 3 = 411p = <b>£4.11</b>.") +
+  sec("How many can I buy?",
+    "Change the pounds to pence, then count up in the price. Rubbers at 40p with £3: £3 = 300p. 40, 80, 120, 160, 200, 240, 280: <b>7 rubbers</b>. The 20p left over isn't enough for another one.") +
+  sec("Lots to count?",
+    "Jump in tens. Pens at 15p with £5: 10 pens cost 150p, so 30 pens cost 450p. 50p is left, which buys 3 more (45p). That's <b>33 pens</b>.") +
+  sec("Sharing equally",
+    "Count the people first: “Ben and 3 friends” is <b>4</b> people. Then divide in pence: £9.20 = 920p, 920 ÷ 4 = 230p = <b>£2.30</b> each.") +
+  sec("Big amounts to share",
+    "Split the number into easy parts. £13.35 ÷ 3: 1335p = 1200p + 135p. 1200 ÷ 3 = 400 and 135 ÷ 3 = 45, so it's <b>445p = £4.45</b> each.");
+
+estimate.learn = () =>
+  sec("Which unit?",
+    "Think how big the thing is, then pick a unit that fits. Try each answer: “Is a toothbrush 18 m? No, that's longer than a classroom!” “Is a bucket 10 ml? No, that's 2 spoonfuls!” A door is about 2 m tall, and a cup holds about 250 ml.",
+    cards([[big("🐜"), "mm", "tiny things, like an ant"], [big("📘"), "cm", "things you can hold, like a book"],
+           [big("🏠"), "m", "rooms, people, buildings"], [big("🛣️"), "km", "journeys, like to the next town"]])) +
+  sec("Benchmarks to remember",
+    "",
+    cards([[big("☝️"), "1 cm", "about the width of your finger"], [big("🚶"), "1 m", "one big step"],
+           [big("🍬"), "1 g and 1 kg", "a sweet is a few grams; a bag of sugar is 1 kg"],
+           [big("🚗"), "1000 kg", "a small car"],
+           [big("🥄"), "ml and l", "a spoonful is a few ml; a big bottle of water is 1 litre"],
+           [big("⏱️"), "seconds and minutes", "a clap takes 1 second; a song is about 3 minutes"],
+           [big("📅"), "hours, days, weeks, months", "a night's sleep is hours; a holiday is days or weeks"]])) +
+  sec("Measuring with a ruler",
+    "Line the end of the object up with <b>0</b>, not with the end of the ruler. Then read the number at the other end.",
+    fig(D.ruler(10, 0, 6, "pencil"), "Starts at 0, ends at 6: <b>6 cm</b>", "wide")) +
+  sec("Not starting at 0",
+    "If it doesn't start at 0, count the cm between the two ends, or take away: end − start. For mm, find the length in cm first, then change it to mm.",
+    fig(D.ruler(10, 2, 9, "bar"), "Starts at 2, ends at 9: 9 − 2 = <b>7 cm</b>", "wide")) +
+  sec("Millimetres",
+    "Each cm has <b>10</b> small marks, so 1 cm = 10 mm. The longer mark in the middle is 5 mm. Count the whole cm, times 10, then add the small marks.",
+    fig(D.ruler(10, 0, 4.3, "bar"), "4 cm and 3 small marks: 40 + 3 = <b>43 mm</b>", "wide"));
+
 Y4.TOPICS.push({ id:"measurement", title:"Measurement", emoji:"📏",
   skills:[convert, estimate, perimeter, area, time, moneySkill] });
 })();

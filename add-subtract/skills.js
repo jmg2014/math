@@ -203,6 +203,113 @@ const word = {
   }
 };
 
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const { sec, fig, cards, BREAK } = Y4.learn;
+/* a finished column sum like Y4.draw.column, with the answer filled in.
+   o.typed: how many answer digits are shown (ones first; default all)
+   o.carry: carried 1s, one per column counted from the ones (1 or 0), written small under the answer
+   o.was:   exchanged top digits, one per column counted from the ones ("" = unchanged). A digit that gets 10 more
+            ("12" over a 2) gets a small 1 in front of it; any other new digit is written small above the crossed-out one */
+function sumPic(top, op, bottom, ans, o){
+  o = o || {};
+  const A = String(top), B = String(bottom), R = String(ans), w = Math.max(A.length, B.length, R.length) + 1;
+  const cells = (list, lead, cls) => `<div class="${cls || ""}">${list.map((c, i) => `<span class="${i === 0 && lead ? "op" : ""}">${i === 0 && lead ? lead : c}</span>`).join("")}</div>`;
+  const pad = (list, n) => Array(w - n).fill("").concat(list);
+  const fromOnes = (arr, n, f) => pad(Array.from({ length:n }, (_, i) => f(arr[n - 1 - i], n - 1 - i)), n);   // arr is listed ones first
+  const shown = o.typed === undefined ? R.length : o.typed;
+  let h = "";
+  const Ar = A.split("").reverse(), plus10 = k => o.was && o.was[k] === "1" + Ar[k];
+  const crossed = k => o.was && o.was[k] && !plus10(k);
+  if (o.was && Ar.some((_, k) => crossed(k))) h += cells(fromOnes(o.was, A.length, (v, k) => crossed(k) ? `<small class="cs-s">${v}</small>` : "\u200b"), "", "cs-ex");
+  h += cells(fromOnes(Ar, A.length, (d, k) => plus10(k) ? `<i class="cs-x"><sup>1</sup>${d}</i>` : crossed(k) ? `<s>${d}</s>` : d));
+  h += cells(pad(B.split(""), B.length), op, "u");
+  h += cells(pad(R.split("").map((d, i) => i >= R.length - shown ? d : "\u200b"), R.length), "", "colans");
+  if (o.carry) h += cells(fromOnes(o.carry, R.length, v => v ? `<small class="cs-s">${v}</small>` : "\u200b"), "", "cs-carry");
+  return `<div class="colsum">${h}</div>`;
+}
+
+colAdd.learn = () =>
+  sec("Line up the digits",
+    "Write ones under ones, tens under tens, hundreds under hundreds and thousands under thousands. A shorter number goes on the <b>right</b>, under the ones.",
+    fig(Y4.draw.placeValue(2475, 3), "2475: the 5 is the ones") + fig(sumPic(2475, "+", 386, ""), "386 lines up on the right")) +
+  sec("Start with the ones",
+    "Add the <b>ones</b> column first, then the tens, then the hundreds, then the thousands. Work from right to left.",
+    fig(sumPic(352, "+", 136, 488), "2 + 6 = 8, then 5 + 3 = 8, then 3 + 1 = 4", "wide")) +
+  sec("Carrying",
+    "If a column makes <b>10 or more</b>, write the <b>ones digit</b> of it and <b>carry 1</b> to the next column on the left. Add the carried 1 into that column too.",
+    fig(sumPic(365, "+", 248, 613, { carry:[0, 1, 1] }), "Ones: 5 + 8 = 13, write 3 and carry 1. Tens: 6 + 4 + 1 = 11, write 1 and carry 1. Hundreds: 3 + 2 + 1 = 6", "wide")) +
+  sec("Lots of carrying",
+    "Bigger sums work the same way, one column at a time. Don't forget the carried 1, even in the thousands.",
+    fig(sumPic(1658, "+", 2574, 4232, { carry:[0, 1, 1, 1] }), "8 + 4 = 12 · 5 + 7 + 1 = 13 · 6 + 5 + 1 = 12 · 1 + 2 + 1 = 4", "wide")) +
+  sec("Typing the answer",
+    "Type the answer under the line <b>ones first</b>, just like on paper. Each digit you type goes into the next column to the left.",
+    fig(sumPic(365, "+", 248, 613, { typed:1 }), "1st: type 3 (the ones)") + fig(sumPic(365, "+", 248, 613, { typed:2 }), "2nd: type 1 (the tens)") +
+    fig(sumPic(365, "+", 248, 613), "3rd: type 6 (the hundreds)"));
+
+colSub.learn = () =>
+  sec("Line up the digits",
+    "The bigger number goes on top. Line up ones under ones, tens under tens, and so on. Then start with the <b>ones</b> and work to the left.",
+    fig(sumPic(586, "−", 243, 343), "6 − 3 = 3, then 8 − 4 = 4, then 5 − 2 = 3", "wide")) +
+  sec("Exchanging",
+    "If the top digit is <b>smaller</b>, it won't go. <b>Exchange</b> 1 ten from the tens column. Cross out the tens digit and write it 1 smaller above. 1 ten = 10 ones, so write a small 1 in front of the ones digit.",
+    fig(sumPic(352, "−", 127, 225, { was:["12", "4", ""] }), "Ones: 2 − 7 won't go. Exchange 1 ten (5 becomes 4), so 12 − 7 = 5. Tens: 4 − 2 = 2. Hundreds: 3 − 1 = 2", "wide")) +
+  sec("Exchanging in other columns",
+    "It works in every column: 1 hundred = 10 tens and 1 thousand = 10 hundreds. Always use the <b>new</b> digit, the one you wrote small.",
+    fig(sumPic(6253, "−", 2718, 3535, { was:["13", "4", "12", "5"] }), "Ones: 3 − 8 won't go. Exchange 1 ten (5 becomes 4): 13 − 8 = 5. Tens: 4 − 1 = 3. Hundreds: 2 − 7 won't go. Exchange 1 thousand (6 becomes 5): 12 − 7 = 5. Thousands: 5 − 2 = 3", "wide")) +
+  sec("Zeros in the way",
+    `If the next column is <b>0</b>, there is nothing to exchange. Keep going left until you find a digit that isn't 0:<ol class="learn-steps">
+      <li>Exchange 1 from that column (it gets 1 smaller).</li>
+      <li>Every 0 you passed becomes <b>9</b>.</li>
+      <li>The column you are working on gets 10 more. Now subtract each column.</li></ol>`,
+    fig(sumPic(7002, "−", 3458, 3544, { was:["12", "9", "9", "6"] }), "2 − 8 won't go. The tens and hundreds are 0, so exchange from the thousands (7 becomes 6) and the 0s become 9: 12 − 8 = 4, 9 − 5 = 4, 9 − 4 = 5, 6 − 3 = 3", "wide")) +
+  sec("Typing the answer",
+    "Type the answer under the line <b>ones first</b>, just like on paper. Each digit you type goes into the next column to the left.");
+
+estimate.learn = () =>
+  sec("Rounding to the nearest 100",
+    "Look at the <b>tens</b> digit. 0 to 4: round down. 5 to 9: round up. So 362 rounds to 400, 338 rounds to 300, and 350 (exactly halfway) rounds up to 400.",
+    fig(Y4.draw.numberLine(300, 400, 10, [{ v:362, label:"362", cls:"start" }, { v:400, cls:"end" }], 5), "362 is nearer 400 than 300", "wide")) +
+  sec("Rounding to the nearest 1000",
+    "Now look at the <b>hundreds</b> digit. 0 to 4: round down. 5 to 9: round up. So 4729 rounds to 5000 and 4381 rounds to 4000.",
+    fig(Y4.draw.numberLine(4000, 5000, 100, [{ v:4729, label:"4729", cls:"start" }, { v:5000, cls:"end" }], 5), "4729 is nearer 5000 than 4000", "wide")) +
+  sec("Estimate",
+    "An <b>estimate</b> is a quick answer that is nearly right. Round <b>each</b> number first, then add or subtract the rounded numbers.",
+    cards([["", "438 + 271", "≈ 400 + 300 = <b>700</b> (nearest 100)"], ["", "6812 − 2390", "≈ 7000 − 2000 = <b>5000</b> (nearest 1000)"]])) +
+  sec("Is it right?",
+    "Work out an estimate (round to the nearest 100). If the answer is within about 100 of the estimate, it looks right. If it is 500 or more away, it's wrong.",
+    cards([["", "Ali says 3215 + 1890 = 5105", "Estimate: 3200 + 1900 = 5100. Close, so it looks right ✓"],
+           ["", "Ali says 3215 + 1890 = 7105", "Estimate: 3200 + 1900 = 5100. 7105 is far too big, so it's wrong ✗"]])) +
+  sec("The inverse",
+    "Adding and subtracting <b>undo</b> each other: they are inverses. To check a subtraction, add the answer back on. To check an addition, take one of the numbers away again.",
+    cards([["", "Check 900 − 350 = 550", "550 + 350 should make 900 ✓"],
+           ["", "Check 550 + 350 = 900", "900 − 350 should give back 550 ✓"]])) +
+  sec("Missing numbers",
+    "Use the inverse to find the box.",
+    cards([["", "□ − 250 = 1300", "The start is missing. Add back: 1300 + 250 = <b>1550</b>"],
+           ["", "□ + 250 = 1800", "Take away: 1800 − 250 = <b>1550</b>"],
+           ["", "1800 − □ = 1550", "Find the difference: 1800 − 1550 = <b>250</b>"]], "three"));
+
+word.learn = () =>
+  sec("Read it twice",
+    "Read the whole question, then read it again. Find the numbers, and find what the question is asking at the end.") +
+  sec("Add or subtract?",
+    "Think about what is happening. Are things being put together, or taken away, or compared? Careful: “how many more?” means subtract (see below).",
+    cards([["", "➕ Add", "altogether, in total, both days, over the weekend, buys more, get on"],
+           ["", "➖ Subtract", "left, gave away, sold, spent, get off, empty, the rest"]])) +
+  sec("“How many more?”",
+    "<b>How many more</b> means find the <b>difference</b>: take the smaller number from the bigger one.",
+    cards([["", "A tree has 340 apples and another has 215. How many more on the first tree?", "340 − 215 = <b>125</b>"],
+           ["", "I need 500 points and have 320. How many more do I need?", "500 − 320 = <b>180</b>"]])) +
+  sec("Two steps",
+    `Some questions need two calculations. Do the first one, then use <b>its answer</b> in the second.<br>
+      “A baker made 450 rolls. She sold 175 in the morning and 120 in the afternoon. How many rolls are left?”<ol class="learn-steps">
+      <li>450 − 175 = 275 (left after the morning)</li>
+      <li>275 − 120 = <b>155</b> (left at the end)</li></ol>
+      Another way: add what was sold first (175 + 120 = 295), then 450 − 295 = 155.<br>
+      Sometimes you must find a <b>hidden number</b> first. 40 children, 15 are boys, the rest are girls. How many more girls than boys? Girls: 40 − 15 = 25. Then 25 − 15 = <b>10</b>.`) +
+  sec("Work on paper",
+    "Write each calculation as a column sum on paper, then type just the final answer. Does it make sense? If things are only taken away, there should be <b>fewer</b> left than you started with.");
+
 Y4.TOPICS.push({ id:"add-subtract", title:"Addition & Subtraction", emoji:"➕",
   skills:[colAdd, colSub, estimate, word] });
 })();

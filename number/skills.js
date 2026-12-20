@@ -61,7 +61,8 @@ const moreLessSkill = {
     const more = Math.random() < .5;
     if (lv === 1){
       const by = pick([10, 100]);
-      const n = rnd(more ? 100 : by + 1, 989);
+      let n, d;                                      // only that digit changes: no 9 going up, no 0 going down
+      do { n = rnd(more ? 100 : by + 1, 989); d = Math.floor(n / by) % 10; } while (more ? d === 9 : d === 0);
       const q = moreLess(n, by, more);
       q.explain += `<span class="why">Only the ${by === 10 ? "tens" : "hundreds"} digit changes.</span>`;
       return q;
@@ -86,7 +87,9 @@ const moreLessSkill = {
     if (by === 100) n = more ? rnd(1, 8) * 1000 + 900 + rnd(0, 99) : rnd(1, 9) * 1000 + rnd(0, 99);        // hundreds digit 9 or 0
     if (by === 1000) n = more ? rnd(9000, 9999) : rnd(1000, 1999);
     const q = moreLess(n, by, more);
-    q.explain += `<span class="why">Careful! ${more ? "Going up" : "Going down"} past a ${by === 1000 ? "ten thousand" : by === 100 ? "thousand" : "hundred"} changes more than one digit.</span>`;
+    q.explain += by === 1000 && !more
+      ? `<span class="why">Careful! 1000 less leaves no thousands, so the answer has only 3 digits.</span>`
+      : `<span class="why">Careful! ${more ? "Going up" : "Going down"} past a ${by === 1000 ? "ten thousand" : by === 100 ? "thousand" : "hundred"} changes more than one digit.</span>`;
     return q;
   }
 };
@@ -389,13 +392,13 @@ const problems = {
       }
       const [a, b] = shuffle(MOUNTAINS.slice()).slice(0, 2), tall = Math.random() < .5, ans = (tall ? a[1] > b[1] : a[1] < b[1]) ? a[0] : b[0];
       return { text:`${a[0]} is ${a[1]} m high. ${b[0]} is ${b[1]} m high. Which mountain is ${tall ? "higher" : "lower"}?`, input:"choice", choices:[a[0], b[0]], answer:ans, key:`mt${a[0]}${b[0]}${tall}`,
-        explain:`<b>${ans}</b><span class="why">Compare ${a[1]} and ${b[1]}: look at the thousands first, then the hundreds.</span>`, solution:`${a[0]} ${a[1]} m, ${b[0]} ${b[1]} m: ${ans} is ${tall ? "higher" : "lower"}` };
+        explain:`<b>${ans}</b><span class="why">Compare ${a[1]} and ${b[1]}: look at the thousands first, then the hundreds, then the tens.</span>`, solution:`${a[0]} ${a[1]} m, ${b[0]} ${b[1]} m: ${ans} is ${tall ? "higher" : "lower"}` };
     }
     if (lv === 2){
       if (Math.random() < .5){
         const n = rnd(1050, 9950), to = pick([10, 100, 1000]), r = Math.round(n / to) * to, what = pick(["people watched the match", "runners took part in the race", "visitors came to the museum"]);
         return { text:`${n} ${what}. The newspaper rounds it to the nearest ${to}. What number does it print?`, answer:r, maxLen:5, key:`np${n}/${to}`,
-          explain:`<b>${r}</b><span class="why">${n} is between ${Math.floor(n / to) * to} and ${Math.floor(n / to) * to + to}, and it is nearer to ${r}.</span>`, solution:`${n} → ${r}` };
+          explain:`<b>${r}</b><span class="why">${n % to === 0 ? `${n} is already a multiple of ${to}, so it stays ${n}.` : `${n} is between ${Math.floor(n / to) * to} and ${Math.floor(n / to) * to + to}, and it is ${n % to === to / 2 ? `exactly halfway. Halfway rounds up, to ${r}` : `nearer to ${r}`}.`}</span>`, solution:`${n} → ${r}` };
       }
       const d = digitsCard(), big = Math.random() < .5;
       const sorted = d.slice().sort((x, y) => big ? y - x : x - y);
@@ -412,6 +415,156 @@ const problems = {
       solution:`${m - to / 2} to ${m + to / 2 - 1} round to ${m}` };
   }
 };
+
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const { sec, fig, cards, BREAK } = Y4.learn;
+const gap = `<b>${BOX}</b>`;
+const big = s => `<div style="font-size:2.2rem;font-weight:800;line-height:1.2">${s}</div>`;
+const nl = (lo, hi, step, pts, le) => Y4.draw.numberLine(lo, hi, step, pts, le);
+
+counting.learn = () =>
+  sec("Counting in steps",
+    "Counting in steps means adding the <b>same number</b> every time. Counting backwards means taking it away every time.",
+    fig(nl(0, 40, 1, [0, 8, 16, 24, 32, 40].map(v => ({ v, cls:"start" })), 8), "Counting in 8s: 0, 8, 16, 24, 32, 40", "wide")) +
+  sec("Find the rule",
+    `12, 20, ${gap}, 36. What is missing?<ol class="learn-steps">
+      <li>Take two numbers next to each other: 12 and 20.</li>
+      <li>Find the difference: 20 − 12 = 8. Going up, so the rule is <b>+8</b>.</li>
+      <li>Use the rule on the number before the gap: 20 + 8 = <b>28</b>. Check: 28 + 8 = 36 ✓</li></ol>`) +
+  sec("Going down",
+    "If the numbers get smaller, the rule is take away. 64, 56, 48, 40: the rule is <b>−8</b>.") +
+  sec("A gap at the start",
+    `${gap}, 40, 48, 56. Work backwards: the rule is +8, so take 8 away: 40 − 8 = <b>32</b>.`) +
+  sec("25s and 1000s",
+    "25s: 25, 50, 75, 100, and the same again in every hundred: 125, 150, 175, 200. Counting in 1000s, only the <b>thousands</b> digit changes: 1460, 2460, 3460.",
+    fig(nl(0, 200, 25, [], 1), "Counting in 25s", "wide"));
+
+const pv2 = (a, b, pos, capA, capB) => fig(Y4.draw.placeValue(a, pos), capA) + fig(Y4.draw.placeValue(b, pos), capB);
+moreLessSkill.learn = () =>
+  sec("10, 100 or 1000 more",
+    "Find the digit in that place: tens for 10, hundreds for 100, thousands for 1000. Make it <b>1 bigger</b>. The other digits stay the same.",
+    pv2(2538, 2638, 1, "2538", "100 more: <b>2638</b>")) +
+  sec("10, 100 or 1000 less",
+    "For less, make that digit <b>1 smaller</b>.",
+    pv2(2538, 2528, 2, "2538", "10 less: <b>2528</b>")) +
+  sec("Careful with 9 and 0",
+    "A 9 that goes up 1 becomes 0. Then the digit on its left goes up 1. A 0 that goes down 1 becomes 9. Then the digit on its left goes down 1. 10 more than 4995: the 9s become 0s and the 4 becomes 5: <b>5005</b>.",
+    pv2(4972, 5072, 1, "4972", "100 more: <b>5072</b> (the 4 changes too)") + BREAK + pv2(6035, 5935, 1, "6035", "100 less: <b>5935</b> (the 6 changes too)")) +
+  sec("Only 1 thousand",
+    "1000 less than 1563 leaves no thousands: <b>563</b>.") +
+  sec("Past 9000",
+    "1000 more than 9400 is <b>10400</b>: ten thousand four hundred, a 5-digit number!") +
+  sec("A missing number",
+    `100 more than ${gap} is 3720. Work backwards with the <b>inverse</b>: 3720 − 100 = <b>3620</b>. Check: 100 more than 3620 is 3720 ✓. If it says <b>less</b>, add instead.`);
+
+negative.learn = () =>
+  sec("Numbers below zero",
+    "Numbers less than 0 are <b>negative numbers</b>. They have a minus sign: −3 is “negative three”. To type the minus sign, tap “Make it negative −”.",
+    fig(nl(-10, 10, 1, [{ v:-3, cls:"start", label:"−3" }, { v:3, cls:"end", label:"3" }]), "−3 is 3 steps below 0. 3 is 3 steps above 0.", "wide")) +
+  sec("Counting back past zero",
+    "Count one step at a time and <b>remember to count 0</b>. Start at 2 and count back 5: 1, 0, −1, −2, <b>−3</b>. Counting on goes the other way. Start at −3 and count on 5: −2, −1, 0, 1, <b>2</b>.",
+    fig(nl(-10, 10, 1, [{ v:2, cls:"start", label:"start" }, { v:-3, cls:"end", label:"−3" }]), "Start at 2, count back 5, land on −3", "wide")) +
+  sec("Patterns past zero",
+    "Keep the same rule going past 0. Counting back in 6s: 12, 6, 0, −6, −12. The pattern doesn't have to land on 0: 15, 9, 3, −3, −9.") +
+  sec("Temperature",
+    "Thermometers show negative numbers too. <b>Colder</b> means count back. <b>Warmer</b> means count on. −5°C is colder than −2°C. It is 3°C and gets 7 degrees colder: 3 back to 0, then 4 more: <b>−4°C</b>.") +
+  sec("How many degrees warmer?",
+    "Count from the lower number to the higher one in two jumps: up to 0, then on from 0. From −4°C to 6°C: 4 + 6 = <b>10</b> degrees.",
+    fig(nl(-10, 10, 1, [{ v:-4, cls:"start", label:"−4" }, { v:0, label:"" }, { v:6, cls:"end", label:"6" }]), "−4 up to 0 is 4. 0 up to 6 is 6.", "wide"));
+
+place.learn = () =>
+  sec("Places have names",
+    "In a 4-digit number the places are <b>thousands</b>, <b>hundreds</b>, <b>tens</b> and <b>ones</b>.",
+    fig(Y4.draw.placeValue(5269), "5 thousands, 2 hundreds, 6 tens and 9 ones")) +
+  sec("The value of a digit",
+    "A digit is worth more or less depending on its place. In 5269 the 2 is in the hundreds place, so it is worth <b>200</b>. The 6 is in the tens place: it is worth <b>60</b>.",
+    fig(Y4.draw.placeValue(5269, 1), "The 2 is worth 200")) +
+  sec("Partitioning",
+    `<b>Partition</b> means split a number into the values of its digits: 5269 = 5000 + 200 + 60 + 9. If one part is missing (5269 = 5000 + ${gap} + 60 + 9), find which place it is: the hundreds, so 200. To put the parts back together, add them.`) +
+  sec("Zeros hold empty places",
+    "If a place has nothing in it, write a <b>0</b> there. 6 thousands and 3 ones = <b>6003</b>: no hundreds and no tens.",
+    fig(Y4.draw.placeValue(6003), "6 thousands, 0 hundreds, 0 tens, 3 ones")) +
+  sec("Parts in a muddle",
+    "The parts can come in any order. Sort them into thousands, hundreds, tens and ones first: 30 + 2000 + 8 = <b>2038</b>.",
+    fig(Y4.draw.placeValue(2038), "No hundreds, so a 0 goes there"));
+
+compare.learn = () =>
+  sec("Compare from the left",
+    "Start with the <b>thousands</b>: more thousands means a bigger number. If they are the same, look at the hundreds, then the tens, then the ones.",
+    pv2(4625, 4583, 1, "4625", "4583")) +
+  sec("Which is bigger?", "4625 and 4583 both have 4 thousands. Hundreds: 6 is more than 5, so <b>4625 is bigger</b>. The tens and ones don't matter now.") +
+  sec("The signs < > =", "The open side of the sign faces the bigger number, like a mouth eating the bigger one. 4352 ◯ 4325: 4352 is bigger, so <b>4352 &gt; 4325</b>.",
+    cards([[big("&lt;"), "is less than", "3 &lt; 8"], [big("&gt;"), "is greater than", "8 &gt; 3"], [big("="), "is equal to", "5 = 5"]], "three")) +
+  sec("Smallest and largest",
+    "To find the smallest of four numbers, compare them all place by place from the left. 3817, 3871, 3178, 3718: all have 3 thousands. Look at the hundreds: 3178 has only 1 hundred, so it's the smallest. In order: 3178, 3718, 3817, 3871.");
+
+rounding.learn = () =>
+  sec("What rounding means",
+    "Rounding finds the nearest tidy number. 37 rounded to the nearest 10 is <b>40</b>, because 37 is nearer to 40 than to 30.",
+    fig(nl(30, 40, 1, [{ v:37, cls:"start", label:"37" }, { v:40, cls:"end" }], 5), "37 is nearer to 40", "wide")) +
+  sec("The rule",
+    `Round 2638 to the nearest 100:<ol class="learn-steps">
+      <li>Find the two tidy numbers it is between: 2600 and 2700.</li>
+      <li>Look at the digit just to the right of the hundreds: the tens digit, 3.</li>
+      <li><b>4 or less, round down. 5 or more, round up.</b> 3 is 4 or less, so 2638 rounds down to <b>2600</b>.</li></ol>`) +
+  sec("Which digit do I look at?", "",
+    cards([[big("10"), "Nearest 10", "look at the ones digit"], [big("100"), "Nearest 100", "look at the tens digit"], [big("1000"), "Nearest 1000", "look at the hundreds digit"]], "three")) +
+  sec("Exactly halfway: 5 rounds up",
+    "If the digit is 5, round up. 4350 is exactly halfway between 4300 and 4400. It still rounds <b>up</b>, to <b>4400</b>. And 9650 to the nearest 1000 is <b>10000</b>.",
+    fig(nl(4300, 4400, 10, [{ v:4350, cls:"start", label:"4350" }, { v:4400, cls:"end" }], 5), "4350 is halfway, so it rounds up to 4400", "wide")) +
+  sec("Only look at one digit",
+    "2491 to the nearest 1000: the hundreds digit is 4, so round down to <b>2000</b>. Don't round the 9 first! Rounding up can change more than one digit: 397 to the nearest 10 is <b>400</b>.");
+
+romanSkill.learn = () =>
+  sec("The letters",
+    "Romans used letters for numbers.",
+    fig(Y4.draw.table(["Letter", "I", "V", "X", "L", "C"], [["Value", "1", "5", "10", "50", "100"]]), "", "wide")) +
+  sec("Add them up",
+    "Usually the letters go from biggest to smallest, and you add them: LXXVI = 50 + 10 + 10 + 5 + 1 = <b>76</b>. I, X and C can be repeated, up to 3 times: III = 3, XXX = 30.") +
+  sec("Taking away",
+    "A smaller letter in <b>front</b> of a bigger one is <b>taken away</b>. There are only four of these to learn here:",
+    cards([[big("IV"), "4", "1 before 5"], [big("IX"), "9", "1 before 10"], [big("XL"), "40", "10 before 50"], [big("XC"), "90", "10 before 100"]])) +
+  sec("Reading a long one",
+    "Split it into tens and ones. The ones are at the end, made of I and V (IV and IX count as ones). LXXXIV = LXXX + IV = 80 + 4 = <b>84</b>.") +
+  sec("Writing a number",
+    "Write the tens, then the ones. 48 = 40 + 8 = XL + VIII = <b>XLVIII</b>. So 4 is IV, not IIII, and 40 is XL, not XXXX. Don't take I away from L or C: always do the tens and the ones separately.") +
+  sec("No zero, no place value",
+    "The Romans had <b>no numeral (letter) for zero</b>. And X always means 10, wherever it is. In our numbers a digit's <b>place</b> changes its value: in 30 the 3 means 3 tens, in 300 it means 3 hundreds. And a 0 holds an empty place. 160 needs a 0, but in Roman numerals it is just CLX.");
+
+numberLines.learn = () =>
+  sec("What is each mark worth?",
+    "Take two numbers on the line and count the jumps between them. This line goes from 0 to 200 in 10 jumps, so each mark is worth 200 ÷ 10 = <b>20</b>.",
+    fig(nl(0, 200, 20, [], 5), "0 to 200: each mark is 20", "wide")) +
+  sec("Read the arrow",
+    "Count along the marks from the nearest number you know. Halfway between two marks is half a jump: halfway between 140 and 160 is <b>150</b>.",
+    fig(nl(0, 200, 20, [{ v:150, arrow:true }], 5), "The arrow points to 150", "wide")) +
+  sec("Estimate",
+    "Estimate means a good guess: it doesn't have to be exact, close counts. Find the mark just before the arrow, then think: how far is it to the next mark?",
+    fig(nl(0, 2000, 200, [{ v:1270, arrow:true }], 5), "Between 1200 and 1400, less than halfway: about 1270", "wide")) +
+  sec("Lines that don't start at 0",
+    "Use the two ends. 3000 to 4000 is 1000, shared into 10 jumps, so each mark is <b>100</b>. The middle is 3500.",
+    fig(nl(3000, 4000, 100, [], 5), "Each mark is 100", "wide")) +
+  sec("Put it on the line",
+    "To place 3650: find the marks for 3600 and 3700, then tap halfway between them. Near enough counts.",
+    fig(nl(3000, 4000, 100, [{ v:3650, cls:"end", label:"3650" }], 5), "3650 is halfway between 3600 and 3700", "wide"));
+
+problems.learn = () =>
+  sec("Read carefully",
+    `<ol class="learn-steps">
+      <li>Find the numbers.</li>
+      <li>Find the key words: <b>more</b>, <b>fewer</b>, <b>higher</b>, <b>lower</b>, <b>nearest</b>, <b>biggest</b>, <b>smallest</b>.</li>
+      <li>Decide which skill it is: 1000 more or less, comparing, rounding or place value.</li></ol>`) +
+  sec("1000 more or fewer",
+    "<b>Fewer</b> means less. 3482 pencils, then 1000 fewer: only the thousands digit changes, so <b>2482</b>.") +
+  sec("Which is higher?",
+    "Compare the numbers from the left, thousands first. A hill 1210 m high is higher than one 987 m high: 1210 has 1 thousand, 987 has none.") +
+  sec("Rounding in real life",
+    "Newspapers often round numbers. Use the same rule as in Rounding. 4672 to the nearest 100: look at the tens digit, 7. 5 or more rounds up: <b>4700</b>.") +
+  sec("Digit cards",
+    "With the cards 5, 0, 7, 2: for the <b>biggest</b> number put the biggest digit in the thousands place, then the next biggest, and so on: <b>7520</b>. For the <b>smallest</b>, smallest first, but a 4-digit number can't start with 0, so 0 goes second: <b>2057</b>.") +
+  sec("Rounding puzzles",
+    "Which whole numbers round to 60, to the nearest 10? The smallest is <b>55</b>, because halfway rounds up. The largest is <b>64</b>, because 65 rounds up to 70. To the nearest 100 it works the same: for 3700, the smallest is <b>3650</b> and the largest is <b>3749</b>.",
+    fig(nl(50, 70, 1, [{ v:55, cls:"start" }, { v:64, cls:"end", label:"64" }], 5), "55 to 64 all round to 60", "wide"));
 
 Y4.TOPICS.push({ id:"number", title:"Number & Place Value", emoji:"🔢",
   skills:[counting, moreLessSkill, negative, place, compare, rounding, numberLines, problems, romanSkill] });

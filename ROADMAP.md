@@ -181,8 +181,12 @@ Checked every statutory Year 4 statement on GOV.UK; `year4_maths_curriculum.md` 
 - [x] Fixed: the rhombus explanation no longer says "no right angles" (a square is a rhombus);
       the kite question no longer offers square or rhombus as wrong answers
 
+### Phase 12 – Explanations everywhere, and short division ✅
+- [x] 📖 Learn it for every skill in every topic (helpers `Y4.learn.sec / fig / cards` in `shared/engine.js`)
+- [x] Short division with the bus stop method, exact answers (`md-shortdiv`, picture `Y4.draw.shortDiv`):
+      from the Year 4 non-statutory guidance ("short division with exact answers")
+
 ### Ideas for later
-- [ ] 📖 Learn it for Coordinates and the other topics
 - [x] Division facts in the Times Tables progress grid (a ÷ grid next to the × grid)
 - [ ] A printable progress report for school
 

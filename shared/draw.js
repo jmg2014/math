@@ -43,6 +43,15 @@ Y4.draw = {
     };
     return `<div class="colsum">${row(A)}${row(B, op, "u")}${row("".padStart(w - 1, " ").replace(/ /g, "\u200b"), "", "colans")}</div>`;
   },
+  /* short division, the "bus stop": divisor outside, the number inside, the answer on top.
+     answer (optional) fills the top row; carries (optional) is a list, one per digit of the number,
+     of small exchanged digits written in front of it (0 or "" for none) */
+  shortDiv(number, divisor, answer, carries){
+    const N = String(number).split(""), A = answer === undefined || answer === null ? [] : String(answer).padStart(N.length, " ").split("");
+    const top = N.map((_, i) => `<span>${A[i] && A[i] !== " " ? A[i] : ""}</span>`).join("");
+    const mid = N.map((d, i) => `<span>${carries && carries[i] ? `<sup>${carries[i]}</sup>` : ""}${d}</span>`).join("");
+    return `<div class="sdiv"><div class="sd-ans"><span class="sd-dv" aria-hidden="true">${divisor}</span><span class="sd-in">${top}</span></div><div class="sd-num"><span class="sd-dv">${divisor}</span><span class="sd-in">${mid}</span></div></div>`;
+  },
   /* a number line from lo to hi with a tick every `step` (labelled every `labelEvery` ticks).
      points: [{ v, cls:"start"|"end"|"", label }] are drawn as dots, with an optional label above */
   numberLine(lo, hi, step, points, labelEvery, tapStep){

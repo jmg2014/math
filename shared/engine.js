@@ -158,6 +158,15 @@ Y4.closeHelp = function(byUser){
   if (byUser && fn) fn();
 };
 /* a skill's help, marking that it has been seen (so its explanation isn't opened automatically again) */
+/* building blocks for a skill's learn(): a section with a heading, text and pictures; a captioned picture;
+   (cls "wide" for a full-width picture such as a number line or a chart); a grid of cards [picture, name, text]
+   (cls "three" for 3 across); BREAK starts a new row of pictures */
+Y4.learn = {
+  sec:(title, text, pics) => `<section class="learn-sec"><h3>${title}</h3>${text ? `<p>${text}</p>` : ""}${pics ? `<div class="learn-pics">${pics}</div>` : ""}</section>`,
+  fig:(pic, cap, cls) => `<figure class="learn-pic ${cls || ""}">${pic}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`,
+  cards:(list, cls) => `<div class="learn-cards ${cls || ""}">${list.map(([pic, name, text]) => `<div class="learn-card">${pic || ""}<b>${name}</b><small>${text}</small></div>`).join("")}</div>`,
+  BREAK:`<div class="learn-break"></div>`
+};
 Y4.helpFor = skill => () => { const r = Y4.prog.skill(skill.id); if (!r.learnSeen){ r.learnSeen = true; Y4.prog.save(); } return skill.learn(); };
 
 Y4.showResults = function(o){

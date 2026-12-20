@@ -59,7 +59,8 @@ Each skill is one small **generator** that returns a new question each time:
       answer: 15,
       explain: "20 ÷ 4 = 5, then 5 × 3 = 15"   // shown when the answer is wrong
     };
-  }
+  },
+  learn() { return "<section>…</section>"; } // optional: explains the words and the method (📖 Learn it / 📖 help)
 }
 ```
 
@@ -171,7 +172,17 @@ Checked every statutory Year 4 statement on GOV.UK; `year4_maths_curriculum.md` 
 - [x] The daily mix unlocks levels (4 right in a row) and stars (6 right in a row at level 3), so the mix alone
       works through every skill; simulated: every skill met in ~2 months, every ⭐ in ~5–6 months at 85% right
 
+### Phase 11 – Explain the words before practising ✅
+- [x] 📖 Learn it for Triangles and quadrilaterals, Angles and Symmetry (`learn()` on the skill): the marks, every shape,
+      how to tell quadrilaterals apart by their marks, parallel sides, angle types, clock hands the short way round,
+      right angles inside shapes, mirror lines (including slanting ones) and completing a shape
+- [x] Opens by itself before level 1 the first time; a 📖 button during rounds and the daily mix (`q.help`);
+      answers given after opening it don't count towards the score, level unlocks or ⭐
+- [x] Fixed: the rhombus explanation no longer says "no right angles" (a square is a rhombus);
+      the kite question no longer offers square or rhombus as wrong answers
+
 ### Ideas for later
+- [ ] 📖 Learn it for Coordinates and the other topics
 - [x] Division facts in the Times Tables progress grid (a ÷ grid next to the × grid)
 - [ ] A printable progress report for school
 
@@ -193,3 +204,5 @@ Checked every statutory Year 4 statement on GOV.UK; `year4_maths_curriculum.md` 
 4. The skill is listed in the main page's curriculum map.
 5. Test it on the tablet: big buttons, works in portrait and landscape, light and dark mode.
 6. Update `README.md` and the service worker's file list.
+7. If the skill uses words the child may not know yet, give it a `learn()` explanation, with pictures that match the
+   questions and never a list of the answers.

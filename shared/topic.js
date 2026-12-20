@@ -1,6 +1,8 @@
 /* A topic page: one tab per skill, 3 levels per skill, a ⭐ for passing level 3.
    Each topic folder has a skills.js that adds a topic to Y4.TOPICS:
-     { id, title, emoji, skills:[ { id, name, emoji, desc, levels:[{name, desc} ×3], make(level) → question } ] }
+     { id, title, emoji, skills:[ { id, name, emoji, desc, levels:[{name, desc} ×3], make(level) → question, learn } ] }
+   learn is optional: a function → HTML explaining the words and the method. It gives the tab a 📖 Learn it button,
+   opens by itself before level 1 the first time, and is the 📖 help during a round.
    and an index.html that calls Y4.openTopic(id). */
 (function(){
 "use strict";
@@ -30,6 +32,7 @@ Y4.openTopic = function(id){
     cur = T.skills.find(s => s.id === b.dataset.s); remember(); renderTopic();
   });
   $("#skillPanel").addEventListener("click", e => {
+    if (e.target.closest("[data-learn]") && cur.learn){ Y4.showHelp(`📖 ${cur.name}`, Y4.helpFor(cur)()); return; }
     const b = e.target.closest("[data-l]"); if (b && !b.disabled) start(cur, +b.dataset.l);
   });
   $("#soundBtn").addEventListener("click", () => { P.sound = !P.sound; renderTopic(); });
@@ -48,6 +51,7 @@ function renderTopic(){
   const acc = st.seen ? Math.round(st.correct / st.seen * 100) : 0;
   $("#skillPanel").innerHTML = `<h2>${cur.emoji} ${cur.name} ${st.star ? "⭐" : ""}</h2>
     <p class="muted">${cur.desc}</p>
+    ${cur.learn ? `<button class="btn learnbtn" data-learn>📖 Learn it: what the words mean</button>` : ""}
     <div class="llist">${cur.levels.map((L, i) => {
       const n = i + 1, locked = n > st.level, done = n < st.level || (n === 3 && st.star);
       return `<button class="lbtn" data-l="${n}" ${locked ? "disabled" : ""}><b>${locked ? "🔒" : done ? "✅" : n + "."} ${L.name}</b><small>${L.desc}</small></button>`;
@@ -63,12 +67,18 @@ function makeRound(skill, lv){
   for (let g = 0; qs.length < ROUND && g < 300; g++){
     const q = skill.make(lv), k = q.key || q.text;
     if (seen.has(k) && g < 200) continue;          // avoid repeats when possible
+    if (skill.learn){ q.help = Y4.helpFor(skill); q.helpTitle = `📖 ${skill.name}`; }
     seen.add(k); qs.push(q);
   }
   return qs;
 }
 
 function start(skill, lv){
+  // the first time level 1 is started, explain the words before question 1
+  if (lv === 1 && skill.learn && !P.skill(skill.id).learnSeen){
+    Y4.showHelp(`📖 ${skill.name}`, Y4.helpFor(skill)(), { done:"Got it ▶", onClose:() => start(skill, lv) });
+    return;
+  }
   let questions;
   try { questions = makeRound(skill, lv); }
   catch(e){    // usually old and new files mixed up after an update: say so instead of doing nothing
@@ -83,7 +93,8 @@ function start(skill, lv){
 }
 
 function finish(skill, lv, res){
-  const score = res.filter(r => !r.q.retry && r.ok).length;   // second tries don't count towards the score
+  const score = res.filter(r => !r.q.retry && !r.q.helped && r.ok).length;   // second tries and answers after 📖 help don't count
+  const helped = res.filter(r => !r.q.retry && r.q.helped).length;
   const pass = score >= PASS;
   const st = P.skill(skill.id);
   let title, msg, celebrate = false;
@@ -100,6 +111,7 @@ function finish(skill, lv, res){
     title = "Nearly there!";
     msg = `Get ${PASS} or more right to pass. Look at the ones below, then try again.`;
   }
+  if (helped) msg += ` (${helped} answered with 📖 help didn't count towards the score.)`;
   P.save();
   const btns = [];
   if (pass && lv < 3) btns.push(["Next level ▶", () => start(skill, lv + 1), "primary"]);

@@ -189,9 +189,12 @@ Y4.draw = {
       const p1 = [v[0] + u1[0] * m, v[1] + u1[1] * m], p2 = [p1[0] + u2[0] * m, p1[1] + u2[1] * m], p3 = [v[0] + u2[0] * m, v[1] + u2[1] * m];
       s += `<polyline points="${[p1, p2, p3].map(p => p.map(n => n.toFixed(1)).join(",")).join(" ")}" class="pg-right"/>`;
     });
-    if (opts.line){
-      const [a, b] = [T([opts.line.x1, opts.line.y1]), T([opts.line.x2, opts.line.y2])];
-      s += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="sym-line"/>`;
+    if (opts.line){                                  // dashed mirror line(s) {x1,y1,x2,y2}, or a list of them; drawn a little past the shape
+      [].concat(opts.line).forEach(L => {
+        const a = T([L.x1, L.y1]), b = T([L.x2, L.y2]), len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const ex = (b[0] - a[0]) / len * 16, ey = (b[1] - a[1]) / len * 16;
+        s += `<line x1="${(a[0] - ex).toFixed(1)}" y1="${(a[1] - ey).toFixed(1)}" x2="${(b[0] + ex).toFixed(1)}" y2="${(b[1] + ey).toFixed(1)}" class="sym-line"/>`;
+      });
     }
     return `<div class="poly"><svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" aria-hidden="true">${s}</svg></div>`;
   },

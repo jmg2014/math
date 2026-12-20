@@ -40,7 +40,7 @@ const ABOUT = {
   scalene:"A scalene triangle has no equal sides.",
   square:"A square has 4 equal sides and 4 right angles.",
   rectangle:"A rectangle has 4 right angles, and its opposite sides are equal.",
-  rhombus:"A rhombus has 4 equal sides, but no right angles.",
+  rhombus:"A rhombus has 4 equal sides. If its corners are right angles too, we call it a square.",
   parallelogram:"A parallelogram has 2 pairs of parallel sides; opposite sides are equal.",
   trapezium:"A trapezium has exactly 1 pair of parallel sides.",
   kite:"A kite has 2 pairs of equal sides next to each other."
@@ -54,7 +54,7 @@ const FACTS = [
   ["Which quadrilateral has 4 equal sides, but no right angles?", "Rhombus", QUADS],
   ["Which quadrilateral has exactly 1 pair of parallel sides?", "Trapezium", QUADS],
   ["Which quadrilateral has 2 pairs of parallel sides, no right angles, and sides that are not all equal?", "Parallelogram", QUADS],
-  ["Which quadrilateral has 2 pairs of equal sides next to each other?", "Kite", QUADS],
+  ["Which quadrilateral has 2 pairs of equal sides next to each other?", "Kite", QUADS.filter(q => q !== "square" && q !== "rhombus")],   // a square and a rhombus fit too
   ["Which triangle has 3 equal sides?", "Equilateral", TRIS],
   ["Which triangle has exactly 2 equal sides?", "Isosceles", TRIS],
   ["Which triangle has no equal sides?", "Scalene", TRIS],
@@ -277,6 +277,115 @@ const coordinates = {
       explain:`<b>${right}</b><span class="why">It is straight above A (${x1} across, like A) and level with C (${y2} up, like C).</span>${Y4.draw.coordGrid(8, [...pts.map(([x, y, label]) => ({ x, y, label })), { x:x1, y:y2, label:"D", cls:"end" }], [[x1, y1, x2, y1], [x2, y1, x2, y2], [x2, y2, x1, y2], [x1, y2, x1, y1]])}`,
       solution:`The fourth corner is ${right}` };
   }
+};
+
+/* ---------- 📖 Learn it: the words and the method for each skill (fixed pictures, the same every time) ---------- */
+const sec = (title, text, pics) => `<section class="learn-sec"><h3>${title}</h3><p>${text}</p>${pics ? `<div class="learn-pics">${pics}</div>` : ""}</section>`;
+const fig = (pic, cap) => `<figure class="learn-pic">${pic}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+const cards = (list, cls) => `<div class="learn-cards ${cls || ""}">${list.map(([pic, name, text]) => `<div class="learn-card">${pic}<b>${name}</b><small>${text}</small></div>`).join("")}</div>`;
+const deg = d => d * Math.PI / 180;
+const BREAK = `<div class="learn-break"></div>`;           // starts a new row of pictures
+/* an angle opening upwards, cropped to the top half of Y4.draw.angle's square (the arms stay between 0° and 180°) */
+const angPic = (d, rot, len) => Y4.draw.angle(d, rot, "", len).replace('viewBox="0 0 240 240"', d === 180 ? 'viewBox="0 76 240 56"' : 'viewBox="0 -4 240 136"');
+const FIXED = {                                       // one tidy example of each shape, with its marks
+  equilateral:{ pts:regular(3), ticks:{ 0:1, 1:1, 2:1 } },
+  isosceles:{ pts:[[0, 0], [2, 0], [1, -2.4]], ticks:{ 1:1, 2:1 } },
+  scalene:{ pts:[[0, 0], [2.6, 0], [.7, -1.6]], ticks:{} },
+  square:{ pts:[[0, 0], [1, 0], [1, 1], [0, 1]], ticks:{ 0:1, 1:1, 2:1, 3:1 }, right:[0, 1, 2, 3] },
+  rectangle:{ pts:[[0, 0], [2, 0], [2, 1], [0, 1]], ticks:{ 0:1, 2:1, 1:2, 3:2 }, right:[0, 1, 2, 3] },
+  rhombus:{ pts:[[0, 0], [1, 0], [1 + Math.cos(deg(62)), Math.sin(deg(62))], [Math.cos(deg(62)), Math.sin(deg(62))]], ticks:{ 0:1, 1:1, 2:1, 3:1 } },
+  parallelogram:{ pts:[[0, 0], [1.9, 0], [1.9 + Math.cos(deg(62)), Math.sin(deg(62))], [Math.cos(deg(62)), Math.sin(deg(62))]], ticks:{ 0:1, 2:1, 1:2, 3:2 } },
+  trapezium:{ pts:[[.5, 0], [2.3, 0], [3, 1.3], [0, 1.3]], ticks:{} },
+  kite:{ pts:[[0, -.75], [.95, 0], [0, 1.9], [-.95, 0]], ticks:{ 0:1, 3:1, 1:2, 2:2 } }
+};
+const fixed = (name, extra) => { const f = FIXED[name]; return Y4.draw.polygon(f.pts, Object.assign({ ticks:f.ticks, right:f.right }, extra)); };
+/* a shape with some sides drawn thick in colour (to show parallel sides) */
+function sidesPic(pts, hi){
+  const k = 64, pad = 12, xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys);
+  const P = pts.map(([x, y]) => [pad + (x - x0) * k, pad + (y - y0) * k]), W = (Math.max(...xs) - x0) * k + 2 * pad, H = (Math.max(...ys) - y0) * k + 2 * pad;
+  let s = `<polygon points="${P.map(p => p.map(v => v.toFixed(1)).join(",")).join(" ")}" class="ls-shape"/>`;
+  hi.forEach(i => { const a = P[i], b = P[(i + 1) % P.length]; s += `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" class="learn-hi"/>`; });
+  return `<div class="poly"><svg viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" aria-hidden="true">${s}</svg></div>`;
+}
+const TRACKS = `<div class="poly"><svg viewBox="0 0 220 90" aria-hidden="true"><line x1="10" y1="25" x2="210" y2="25" class="learn-hi"/><line x1="10" y1="65" x2="210" y2="65" class="learn-hi"/>${
+  [30, 70, 110, 150, 190].map(x => `<line x1="${x}" y1="25" x2="${x}" y2="65" class="pg-tick"/>`).join("")}</svg></div>`;
+
+shapesSkill.learn = () =>
+  sec("The little marks",
+    "Sides with the <b>same marks</b> are the same length. One mark and two marks are different pairs. A small <b>square in a corner</b> means a <b>right angle</b>: a square corner, like the corner of a book.",
+    fig(fixed("rectangle"), "2 sides with one mark, 2 sides with two marks, 4 right angles")) +
+  sec("Triangles and quadrilaterals",
+    "<b>Tri</b> means 3: a <b>triangle</b> has 3 sides. <b>Quad</b> means 4: a <b>quadrilateral</b> has 4 sides.") +
+  sec("Triangles: count the matching marks", "",
+    cards([[fixed("equilateral"), "Equilateral", "3 equal sides (and 3 equal angles)"],
+           [fixed("isosceles"), "Isosceles", "exactly 2 equal sides"],
+           [fixed("scalene"), "Scalene", "no equal sides, so no marks"]], "three")) +
+  sec("Quadrilaterals", "",
+    cards([[fixed("square"), "Square", "4 equal sides and 4 right angles"],
+           [fixed("rectangle"), "Rectangle", "4 right angles; opposite sides are equal"],
+           [fixed("rhombus"), "Rhombus", "4 equal sides, like a square pushed over"],
+           [fixed("parallelogram"), "Parallelogram", "opposite sides equal and parallel, like a rectangle pushed over"],
+           [fixed("trapezium"), "Trapezium", "exactly 1 pair of parallel sides"],
+           [fixed("kite"), "Kite", "2 pairs of equal sides, each pair next to each other"]])) +
+  sec("How to tell them apart",
+    `Look at the marks in the picture, one step at a time:<ol class="learn-steps">
+      <li>Little squares in the corners? If all 4 sides have the same mark it's a <b>square</b>, otherwise a <b>rectangle</b>.</li>
+      <li>No squares in the corners, and all 4 sides have the same mark? <b>Rhombus</b>.</li>
+      <li>Opposite sides have the same marks? <b>Parallelogram</b>.</li>
+      <li>Sides next to each other have the same marks? <b>Kite</b>.</li>
+      <li>No marks at all? <b>Trapezium</b>.</li></ol>`) +
+  sec("Parallel sides",
+    "<b>Parallel</b> lines stay the same distance apart and never meet, like train tracks. There are no arrows in the questions: look for two sides that point exactly the same way.",
+    fig(TRACKS, "Parallel, like train tracks") +
+    fig(sidesPic(FIXED.parallelogram.pts, [0, 2]), "A parallelogram has 2 pairs: the coloured pair, and the other two sides") +
+    fig(sidesPic(FIXED.trapezium.pts, [0, 2]), "A trapezium has just 1 pair")) +
+  sec("Shape families",
+    "Every <b>square</b> is also a <b>rectangle</b> (it has 4 right angles) and also a <b>rhombus</b> (it has 4 equal sides). But a rectangle isn't always a square. A triangle can never have 2 right angles: its other two sides would never meet.");
+
+anglesSkill.learn = () =>
+  sec("What is an angle?",
+    "An angle is an <b>amount of turn</b> between two lines that meet. How big it is depends on how far it <b>opens</b>, not how long the lines are.",
+    fig(angPic(40, 10, 112), "Long lines, small angle") + fig(angPic(120, 30, 60), "Short lines, bigger angle")) +
+  sec("Acute, right angle or obtuse?",
+    "Not sure? Hold the corner of a piece of paper in the angle. If the angle is smaller than the paper's corner it's acute; if it's bigger it's obtuse.",
+    fig(angPic(45, 20), "<b>Acute</b>: " + ANGLE_WHY["Acute"].replace("An acute angle is ", "")) +
+    fig(angPic(90, 0), "<b>Right angle</b>: a square corner, a quarter turn") +
+    fig(angPic(130, 10), "<b>Obtuse</b>: bigger than a right angle, smaller than a straight line") +
+    fig(angPic(180, 0), "<b>Straight line</b>: two right angles, a half turn")) +
+  sec("Turns",
+    "A <b>right angle</b> is a quarter turn. A half turn is 2 right angles, three-quarters of a turn is 3, and a full turn is 4 right angles, all the way back to the start.") +
+  sec("Clock hands",
+    "Count the hour gaps between the two hands <b>the short way round</b>. 3 gaps is a right angle. 1 or 2 gaps is acute. 4 or 5 gaps is obtuse. 6 gaps is a straight line.",
+    fig(Y4.draw.clock(3, 0), "3 o'clock: 3 gaps, right angle") + fig(Y4.draw.clock(1, 0), "1 o'clock: 1 gap, acute") +
+    fig(Y4.draw.clock(8, 0), "8 o'clock: count from 8 up to 12, 4 gaps, obtuse")) +
+  sec("Right angles inside a shape",
+    "Look at every corner <b>inside</b> the shape. The question pictures have no little squares, so check each corner with the corner of a piece of paper. Not just squares and rectangles: triangles and other shapes can have right angles too. A corner that points <b>inwards</b> is bigger than a right angle, so it doesn't count.",
+    fig(Y4.draw.polygon([[0, 0], [3, 0], [3, 1], [2, 1], [2, 2.5], [1, 2.5], [1, 1], [0, 1]], { right:[0, 1, 2, 4, 5, 7] }), "6 right angles. The 2 corners pointing inwards don't count."));
+
+const mirrorV = (half, cols) => [...half, ...half.map(([r, c]) => [r, cols - 1 - c])];
+const mirrorH = (half, rows) => [...half, ...half.map(([r, c]) => [rows - 1 - r, c])];
+const BUTTERFLY = [[0, 2], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 2], [4, 1]];
+symmetry.learn = () => {
+  const full = mirrorV(BUTTERFLY, 6), diag = [[0, 0], [1, 1], [2, 2], [3, 3], [1, 0], [0, 1], [2, 1], [1, 2], [3, 1], [1, 3]];
+  const halfV = [[0, 2], [1, 1], [1, 2], [2, 2], [3, 0], [3, 1], [3, 2]], halfH = [[2, 0], [2, 1], [1, 1], [2, 2], [0, 3], [1, 3], [2, 3], [2, 4]];
+  return sec("A line of symmetry",
+      "A <b>line of symmetry</b> is a mirror line. If you folded the shape along it, the two halves would match exactly.",
+      fig(Y4.draw.symGrid(full, 5, 6, { v:3 }), "")) +
+    sec("Is it a line of symmetry?",
+      "Every square needs a partner the <b>same distance</b> from the line on the other side.",
+      fig(Y4.draw.symGrid(full, 5, 6, { v:3 }), "✓ Yes: every square has a partner") +
+      fig(Y4.draw.symGrid([...full, [0, 5]], 5, 6, { v:3 }), "✗ No: the square in the top right corner has no partner")) +
+    sec("Slanting lines",
+      "Mirror lines don't have to go up-and-down or across. They can slant, corner to corner. Imagine folding along the slanting line.",
+      fig(Y4.draw.symGrid(diag, 5, 5, { d:true }), "✓ A slanting line of symmetry")) +
+    sec("Lines of symmetry in shapes",
+      "A <b>pentagon</b> has 5 sides and a <b>hexagon</b> has 6. <b>Regular</b> means all its sides and angles are equal, and a regular shape has as many lines of symmetry as it has sides. Turning a shape round doesn't change how many lines it has. Imagine folding it: do the halves match?",
+      fig(fixed("square", { ticks:{}, right:[], line:[{ x1:.5, y1:0, x2:.5, y2:1 }, { x1:0, y1:.5, x2:1, y2:.5 }, { x1:0, y1:0, x2:1, y2:1 }, { x1:1, y1:0, x2:0, y2:1 }] }), "A square has 4 lines") +
+      fig(fixed("rectangle", { ticks:{}, right:[], line:[{ x1:1, y1:0, x2:1, y2:1 }, { x1:0, y1:.5, x2:2, y2:.5 }] }), "A rectangle has only 2: folded corner to corner, its halves don't match")) +
+    sec("Completing a shape",
+      "Take one square at a time. Count how many squares it is from the line, then count the same number on the other side and colour that square. The line can go up-and-down or across.",
+      fig(Y4.draw.symGrid(halfV, 4, 6, { v:3 }), "Half a shape…") + fig(Y4.draw.symGrid(mirrorV(halfV, 6), 4, 6, { v:3 }), "…completed") + BREAK +
+      fig(Y4.draw.symGrid(halfH, 6, 5, { h:3 }), "Half a shape…") + fig(Y4.draw.symGrid(mirrorH(halfH, 6), 6, 5, { h:3 }), "…completed"));
 };
 
 Y4.TOPICS.push({ id:"shapes", title:"Shapes & Position", emoji:"🔷",

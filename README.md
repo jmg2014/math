@@ -207,6 +207,12 @@ When reading a clock, both 7:45 and 19:45 count.
 | 🦋 Symmetry | Is the dashed line a mirror line? (including slanting lines) | How many lines of symmetry? (shapes turned any way) | Tap squares to complete a symmetrical shape |
 | 📍 Coordinates | Read a point (across first, then up) | Tap a point on the grid | Move a point · describe a move · the 4th corner of a rectangle |
 
+**📖 Learn it:** Triangles and quadrilaterals, Angles and Symmetry each have a **📖 Learn it** button that explains the
+words and the method with pictures: what the little marks mean, every triangle and quadrilateral, parallel sides,
+acute and obtuse angles, clock hands, mirror lines and how to complete a symmetrical shape. It opens by itself the
+first time level 1 is started. During a round (and in Today's mix) the **📖** button next to ✕ Stop opens it again.
+A question answered after opening 📖 still counts as practice, but not towards the score, a level unlock or a ⭐.
+
 **Tapping answers:** some questions are answered by tapping the picture: a point on the grid or a number line, or squares
 to colour (tap again to clear a square, then press **Check ✓**). Afterwards, green shows the right answer and red shows a mistake.
 

@@ -21,6 +21,9 @@
      explain   HTML shown when the answer is wrong
      solution  short text for the "to practise" list on the results screen
      tag       optional: shown after the title in the top bar
+     help      optional function → HTML explaining the words and method (a skill's learn()); shows a 📖 button.
+               helpTitle is the overlay's heading. Opening help before answering sets q.helped = true, so pages can
+               leave that answer out of the score (it is still recorded as practice).
 */
 (function(){
 "use strict";
@@ -43,7 +46,7 @@ Y4.weightedPick = function(items, weights, n){
 };
 Y4.frac = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
 Y4.show = function(id){
-  if (id !== "play") document.body.classList.remove("exam", "practice", "loading");
+  if (id !== "play"){ document.body.classList.remove("exam", "practice", "loading"); if (Y4.closeHelp) Y4.closeHelp(); }
   document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
   window.scrollTo(0,0);
 };
@@ -90,6 +93,7 @@ document.body.insertAdjacentHTML("beforeend", `
 <section id="play" class="screen">
   <div class="playtop">
     <button id="quitBtn" class="ghost">✕ Stop</button>
+    <button id="helpBtn" class="ghost" aria-label="Help: what the words mean" style="display:none">📖</button>
     <span id="practiceBadge">practice</span>
     <span id="playTitle"></span>
     <span id="timeLeft">Time left: <b id="timeLeftN"></b></span>
@@ -123,7 +127,38 @@ document.body.insertAdjacentHTML("beforeend", `
     <div id="resList"></div>
     <div id="resButtons" class="btnrow"></div>
   </div>
-</section>`);
+</section>
+<div id="helpPop" class="helppop" hidden role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="helpbox">
+    <div class="helphead"><h2 id="helpTitle"></h2><button id="helpClose" class="ghost" aria-label="Close">✕</button></div>
+    <div id="helpBody" class="learn"></div>
+    <div class="helpfoot"><button id="helpDone" class="btn primary"></button></div>
+  </div>
+</div>`);
+
+/* ---------- help overlay: explains a skill's words, from the topic page or during a question ----------
+   Y4.showHelp(title, html, { done:"Got it ▶", onClose }) · Y4.closeHelp() closes without calling onClose */
+let helpClose = null;
+const helpIsOpen = () => !$("#helpPop").hidden;
+Y4.showHelp = function(title, html, o){
+  o = o || {};
+  $("#helpTitle").textContent = title;
+  $("#helpBody").innerHTML = html;
+  $("#helpDone").textContent = o.done || "Back ▶";
+  helpClose = o.onClose || null;
+  $("#helpPop").hidden = false;
+  $("#helpPop").scrollTop = 0;
+};
+Y4.closeHelp = function(byUser){
+  if (!helpIsOpen()) return;
+  $("#helpPop").hidden = true;
+  $("#helpBody").innerHTML = "";
+  if (S && S.helpAt){ S.start += performance.now() - S.helpAt; S.helpAt = null; }   // time spent reading doesn't count
+  const fn = helpClose; helpClose = null;
+  if (byUser && fn) fn();
+};
+/* a skill's help, marking that it has been seen (so its explanation isn't opened automatically again) */
+Y4.helpFor = skill => () => { const r = Y4.prog.skill(skill.id); if (!r.learnSeen){ r.learnSeen = true; Y4.prog.save(); } return skill.learn(); };
 
 Y4.showResults = function(o){
   $("#resTitle").textContent = o.title;
@@ -155,7 +190,7 @@ Y4.showResults = function(o){
 let S = null, sid = 0;
 const inputOf = q => (q && q.input) || "number";
 function later(fn, ms){ const id = S && S.id; setTimeout(() => { if (S && S.id === id) fn(); }, ms); }
-function stopSession(){ if (S){ if (S.raf) cancelAnimationFrame(S.raf); if (S.raf2) cancelAnimationFrame(S.raf2); } S = null; }
+function stopSession(){ if (Y4.closeHelp) Y4.closeHelp(); if (S){ if (S.raf) cancelAnimationFrame(S.raf); if (S.raf2) cancelAnimationFrame(S.raf2); } S = null; }
 function finishSession(){ const s = S; stopSession(); s.onFinish(s.results); }
 function updateProgress(){
   let t;
@@ -223,6 +258,7 @@ function startSession(cfg){
   $("#cont").innerHTML = ""; $("#qpic").innerHTML = "";
   $("#qtext").classList.remove("long");
   $("#pad").style.display = ""; $("#nextKey").style.display = "none"; $("#choices").style.display = "none";
+  $("#helpBtn").style.display = "none";
   if (cfg.countdown){
     $("#progress").textContent = "";
     $("#answer").style.visibility = "hidden";
@@ -255,6 +291,7 @@ function nextQuestion(){
   qt.innerHTML = q.text || "";
   qt.classList.toggle("long", !!(q.long || qt.textContent.length > 16 || /[a-z]{3}/.test(qt.textContent)));   // words, not a sum
   $("#qpic").innerHTML = q.picture || "";
+  $("#helpBtn").style.display = q.help ? "" : "none";
   S.answer = ""; S.fn = ""; S.fd = ""; S.part = "n"; S.neg = false; S.choice = undefined; S.cells = new Set(); S.bars = {};
   const ans = $("#answer");
   ans.style.visibility = "visible";
@@ -392,7 +429,7 @@ function submit(){
   }
   const fb = $("#feedback");
   if (ok){
-    fb.textContent = Y4.pick(["✓ Correct!", "✓ Yes!", "✓ Great!", "✓ Spot on!", "✓ Super!"]);
+    fb.textContent = Y4.pick(["✓ Correct!", "✓ Yes!", "✓ Great!", "✓ Spot on!", "✓ Super!"]) + (q.helped ? " (with 📖 help)" : "");
     fb.className = "feedback good"; goodSound();
   } else {
     fb.innerHTML = `${timedOut && given === null ? "⏰ Time's up! " : "✗ "}${q.explain}`;
@@ -401,7 +438,7 @@ function submit(){
     const row = document.querySelector("#qpic .colans");
     if (row){ row.classList.add("wrong"); row.querySelectorAll(".cur").forEach(c => c.classList.remove("cur")); }
     if (S.requeue && S.questions.length < S.maxQ){
-      S.questions.splice(Math.min(S.questions.length, S.i + 4), 0, Object.assign({}, q, { retry:true }));
+      S.questions.splice(Math.min(S.questions.length, S.i + 4), 0, Object.assign({}, q, { retry:true, helped:false }));
     }
   }
   updateProgress();
@@ -497,7 +534,17 @@ $("#answer").addEventListener("pointerdown", e => {
   if (p && S && !S.busy){ S.part = p.dataset.part; renderAnswer(); }
 });
 $("#cont").addEventListener("click", e => { if (e.target.closest("#contBtn") && S && S.waiting) proceed(); });
+$("#helpBtn").addEventListener("click", () => {
+  if (!S) return;
+  const q = S.questions[S.i];
+  if (!q || !q.help) return;
+  if (!S.busy){ q.helped = true; S.helpAt = performance.now(); }   // asked before answering: not counted in the score
+  Y4.showHelp(q.helpTitle || "📖 Help", q.help());
+});
+$("#helpClose").addEventListener("click", () => Y4.closeHelp(true));
+$("#helpDone").addEventListener("click", () => Y4.closeHelp(true));
 document.addEventListener("keydown", e => {
+  if (helpIsOpen()){ if (e.key === "Escape") Y4.closeHelp(true); return; }   // keys don't reach the question behind
   if (!$("#play").classList.contains("active") || !S) return;
   const q = S.questions[S.i];
   if (!S.busy && inputOf(q) === "choice" && /^[1-9]$/.test(e.key)){ choose(+e.key - 1); return; }

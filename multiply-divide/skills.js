@@ -151,15 +151,15 @@ function shortDivSteps(n, m){
     rem = cur - q * m;
     ans.push(q);
     if (i < D.length - 1) carries.push(rem);
-    steps.push(`${cur} ÷ ${m} = ${q}${rem ? `, ${rem} left over` : ""}`);
+    steps.push(`${cur} ÷ ${m} = ${q}${rem ? ` remainder ${rem}` : ""}`);
   });
   return { ans:ans.join(""), carries, steps };
 }
 const shortDiv = {
   id:"md-shortdiv", name:"Short division", emoji:"🚌",
-  desc:"Divide with the bus stop method. Work from the left: divide each digit, write the answer on top, and move anything left over to the next digit.",
+  desc:"Divide with the bus stop method. Work from the left: divide each digit, write the answer on top, and move any remainder to the next digit.",
   levels:[
-    { name:"Nothing left over", desc:"Like 84 ÷ 4 or 693 ÷ 3" },
+    { name:"No remainders", desc:"Like 84 ÷ 4 or 693 ÷ 3" },
     { name:"Carry to the next digit", desc:"Like 72 ÷ 3" },
     { name:"3-digit numbers", desc:"Like 432 ÷ 6 or 216 ÷ 8" }
   ],
@@ -409,7 +409,7 @@ factors.learn = () =>
     cards([["", "Is 5 a factor of 35?", "<b>Yes</b>: 5 × 7 = 35"],
            ["", "Is 4 a factor of 30?", "<b>No</b>: 4 × 7 = 28 and 4 × 8 = 32. 30 ÷ 4 = 7 remainder 2"]])) +
   sec("Finding all the pairs",
-    "Start with 1 and try 1, 2, 3, 4… in order. <b>Stop when the pair turns round</b> and you'd get one you already have. Don't forget 1 × the number! For a big number, use short division to test: 96 ÷ 6 = 16, nothing left over, so 6 × 16 is a pair.",
+    "Start with 1 and try 1, 2, 3, 4… in order. <b>Stop when the pair turns round</b> and you'd get one you already have. Don't forget 1 × the number! For a big number, use short division to test: 96 ÷ 6 = 16, no remainder, so 6 × 16 is a pair.",
     fig(Y4.draw.table(["Try", "Does it go into 14?"], [["1", "1 × 14 ✓"], ["2", "2 × 7 ✓"], ["3, 4, 5, 6", "no"], ["7", "7 × 2: that's 2 × 7 again, stop!"]]), "14 has 2 factor pairs", "wide")) +
   sec("Square numbers",
     "Some numbers have a pair made of the same number twice, like 4 × 4 = 16. These are <b>square numbers</b>. Count 4 × 4 as <b>one</b> pair. After it the pairs turn round, so stop.");
@@ -438,28 +438,28 @@ shortDiv.learn = () =>
   sec("The bus stop",
     "The number you're dividing goes <b>inside</b> the bus stop. The number you divide by waits <b>outside</b>. Work from the left: divide <b>one digit at a time</b> and write each answer <b>on top</b> of that digit.",
     fig(Y4.draw.shortDiv(66, 6), "66 ÷ 6 set out") + fig(Y4.draw.shortDiv(66, 6, "11"), "6 ÷ 6 = 1, then 6 ÷ 6 = 1")) +
-  sec("Left over? Exchange it",
-    `Sometimes a digit doesn't divide exactly. Write on top how many times it goes. Write the <b>left-over</b> as a small digit in front of the next digit. 1 ten left over is 10 ones.<ol class="learn-steps">
-      <li>7 ÷ 3 = 2, with 1 left over. Write 2 on top.</li>
+  sec("A remainder? Exchange it",
+    `Sometimes a digit doesn't divide exactly. Write on top how many times it goes. The amount left over is called the <b>remainder</b>. Write it as a small digit in front of the next digit. A remainder of 1 ten is 10 ones.<ol class="learn-steps">
+      <li>7 ÷ 3 = 2 remainder 1. Write 2 on top.</li>
       <li>The 1 goes in front of the 5 to make 15.</li>
       <li>15 ÷ 3 = 5. Write 5 on top.</li></ol>`,
     fig(Y4.draw.shortDiv(75, 3, "25", [0, 1]), "75 ÷ 3 = 25")) +
   sec("Too small? Write 0",
     `If a digit is smaller than the number you divide by, it goes 0 times. Write 0 on top and exchange the whole digit into the next one. Some schools leave this space blank instead of writing 0. Both are fine.<ol class="learn-steps">
-      <li>1 ÷ 2 = 0, with 1 left over: 1 goes in front of the 3.</li>
-      <li>13 ÷ 2 = 6, with 1 left over: 1 goes in front of the 6.</li>
+      <li>1 ÷ 2 = 0 remainder 1: the 1 goes in front of the 3.</li>
+      <li>13 ÷ 2 = 6 remainder 1: the 1 goes in front of the 6.</li>
       <li>16 ÷ 2 = 8.</li></ol>`,
     fig(Y4.draw.shortDiv(136, 2, "068", [0, 1, 1]), "136 ÷ 2 = 68")) +
-  sec("Bigger left-overs",
+  sec("Bigger remainders",
     `259 ÷ 7.<ol class="learn-steps">
       <li>2 is too small, so write 0. The 2 goes in front of the 5 to make 25.</li>
       <li>How many 7s fit in 25? Find the biggest fact that fits: 7 × 3 = 21. Write 3 on top.</li>
-      <li>25 − 21 = <b>4</b> left over. The 4 goes in front of the 9 to make 49.</li>
+      <li>25 − 21 = <b>4</b>, so the remainder is 4. The 4 goes in front of the 9 to make 49.</li>
       <li>49 ÷ 7 = 7. Answer: <b>37</b>.</li></ol>`,
     fig(Y4.draw.shortDiv(259, 7, "037", [0, 2, 4]), "259 ÷ 7 = 37")) +
   sec("Zeros in the answer",
     "A 0 at the <b>front</b> of the answer doesn't count: 068 is just 68. But a 0 in the <b>middle</b> does! In 614 ÷ 2, the 1 is too small, so it goes 0 times and is exchanged into the 4.",
-    fig(Y4.draw.shortDiv(614, 2, "307", [0, 0, 1]), "6 ÷ 2 = 3 · 1 ÷ 2 = 0, 1 left over · 14 ÷ 2 = 7")) +
+    fig(Y4.draw.shortDiv(614, 2, "307", [0, 0, 1]), "6 ÷ 2 = 3 · 1 ÷ 2 = 0 remainder 1 · 14 ÷ 2 = 7")) +
   sec("Check it",
     "Multiplication is the inverse of division. Multiply your answer by the number outside: 68 × 2 = 136 ✓");
 

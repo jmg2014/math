@@ -137,7 +137,7 @@ A wrong answer shows the working and waits for **Next ▶**. A similar question 
 | 💡 Mental maths | 7 × 8 = 8 × □ · 45 × 100 | 60 × 4 · 240 ÷ 6 (derived facts) | 300 × 7 · 2400 ÷ 6 · "13 × 4 = 52, so 4 × 13 = □" |
 | 🧩 Factor pairs | 6 × □ = 24 | Is 7 a factor of 42? | How many factor pairs does 36 have? |
 | 📝 Written multiplication | 32 × 3 (no carrying) | 47 × 6 | 347 × 6 (answer typed into the sum, ones first) |
-| 🚌 Short division | 84 ÷ 4 · 693 ÷ 3 (nothing left over) | 72 ÷ 3 (carry to the next digit) | 432 ÷ 6 · 216 ÷ 8 |
+| 🚌 Short division | 84 ÷ 4 · 693 ÷ 3 (no remainders) | 72 ÷ 3 (exchange the remainder into the next digit) | 432 ÷ 6 · 216 ÷ 8 |
 | 🧩 Multiply and add problems | 4 boxes of 6 eggs and 3 more | 39 × 7 = 30 × 7 + 9 × 7 · "4 times as tall" | How many outfits from 3 tops and 4 skirts? |
 | 🍰 Sharing problems | 1 pizza between 4 → ¼ | 3 cakes between 10 → 3/10, with pictures | Word problems, working backwards |
 

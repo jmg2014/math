@@ -327,7 +327,7 @@ const { sec, fig, cards, BREAK } = Y4.learn;
 /* an array: rows × cols squares, all coloured */
 const arr = (r, c) => { const cells = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) cells.push([i, j]); return Y4.draw.gridShape(cells, r, c); };
 /* a finished column sum (same layout as Y4.draw.column, with the answer row filled in).
-   carry (optional): carried digits, one per column counted from the ones (0 = none), written small under the answer */
+   carry (optional): carried digits, one per column counted from the ones (0 = none), written small above the top number */
 function colDone(top, op, bottom, ans, carry){
   const A = String(top), B = String(bottom), R = String(ans), w = Math.max(A.length, B.length, R.length) + 1;
   const row = (s, lead, cls) => {
@@ -336,7 +336,7 @@ function colDone(top, op, bottom, ans, carry){
     return `<div class="${cls || ""}">${cells.concat(s.split("")).map((c, i) => `<span class="${i === 0 && lead ? "op" : ""}">${c}</span>`).join("")}</div>`;
   };
   const small = carry ? `<div class="cs-carry">${Array.from({ length:w }, (_, i) => { const v = carry[w - 1 - i]; return `<span>${v ? `<small class="cs-s">${v}</small>` : "\u200b"}</span>`; }).join("")}</div>` : "";
-  return `<div class="colsum">${row(A)}${row(B, op, "u")}${row(R, "", "colans")}${small}</div>`;
+  return `<div class="colsum">${small}${row(A)}${row(B, op, "u")}${row(R, "", "colans")}</div>`;
 }
 /* bars to compare: each row is [label, blocks]; one block is the same size in every row */
 function blocks(rows){

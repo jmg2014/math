@@ -207,7 +207,7 @@ const word = {
 const { sec, fig, cards, BREAK } = Y4.learn;
 /* a finished column sum like Y4.draw.column, with the answer filled in.
    o.typed: how many answer digits are shown (ones first; default all)
-   o.carry: carried 1s, one per column counted from the ones (1 or 0), written small under the answer
+   o.carry: carried 1s, one per column counted from the ones (1 or 0), written small above the top number
    o.was:   exchanged top digits, one per column counted from the ones ("" = unchanged). A digit that gets 10 more
             ("12" over a 2) gets a small 1 in front of it; any other new digit is written small above the crossed-out one */
 function sumPic(top, op, bottom, ans, o){
@@ -217,14 +217,13 @@ function sumPic(top, op, bottom, ans, o){
   const pad = (list, n) => Array(w - n).fill("").concat(list);
   const fromOnes = (arr, n, f) => pad(Array.from({ length:n }, (_, i) => f(arr[n - 1 - i], n - 1 - i)), n);   // arr is listed ones first
   const shown = o.typed === undefined ? R.length : o.typed;
-  let h = "";
+  let h = o.carry ? cells(fromOnes(o.carry, o.carry.length, v => v ? `<small class="cs-s">${v}</small>` : "\u200b"), "", "cs-carry") : "";
   const Ar = A.split("").reverse(), plus10 = k => o.was && o.was[k] === "1" + Ar[k];
   const crossed = k => o.was && o.was[k] && !plus10(k);
   if (o.was && Ar.some((_, k) => crossed(k))) h += cells(fromOnes(o.was, A.length, (v, k) => crossed(k) ? `<small class="cs-s">${v}</small>` : "\u200b"), "", "cs-ex");
   h += cells(fromOnes(Ar, A.length, (d, k) => plus10(k) ? `<i class="cs-x"><sup>1</sup>${d}</i>` : crossed(k) ? `<s>${d}</s>` : d));
   h += cells(pad(B.split(""), B.length), op, "u");
   h += cells(pad(R.split("").map((d, i) => i >= R.length - shown ? d : "\u200b"), R.length), "", "colans");
-  if (o.carry) h += cells(fromOnes(o.carry, R.length, v => v ? `<small class="cs-s">${v}</small>` : "\u200b"), "", "cs-carry");
   return `<div class="colsum">${h}</div>`;
 }
 

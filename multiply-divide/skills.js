@@ -445,7 +445,7 @@ shortDiv.learn = () =>
       <li>15 ÷ 3 = 5. Write 5 on top.</li></ol>`,
     fig(Y4.draw.shortDiv(75, 3, "25", [0, 1]), "75 ÷ 3 = 25")) +
   sec("Too small? Write 0",
-    `If a digit is smaller than the number you divide by, it goes 0 times. Write 0 on top and exchange the whole digit into the next one.<ol class="learn-steps">
+    `If a digit is smaller than the number you divide by, it goes 0 times. Write 0 on top and exchange the whole digit into the next one. Some schools leave this space blank instead of writing 0. Both are fine.<ol class="learn-steps">
       <li>1 ÷ 2 = 0, with 1 left over: 1 goes in front of the 3.</li>
       <li>13 ÷ 2 = 6, with 1 left over: 1 goes in front of the 6.</li>
       <li>16 ÷ 2 = 8.</li></ol>`,

@@ -2,11 +2,11 @@
 :root{
   --bg:#f4f1ff; --card:#ffffff; --ink:#1f1b3a; --muted:#6b6790; --accent:#6c4cf1; --accent-ink:#ffffff;
   --good:#1fa363; --bad:#e04848; --warn:#f2a632; --line:#e3def7; --key:#efeafe; --key-ink:#1f1b3a; --grey:#dedbea;
-  --cake:#f9d48a; --cake-edge:#a8742a; --share:#f27fa8;
+  --cake:#f9d48a; --cake-edge:#a8742a; --share:#f27fa8; --helper:#d9480f;
 }
 @media (prefers-color-scheme: dark){
   :root{ --bg:#15132a; --card:#211e3d; --ink:#f2f0ff; --muted:#a7a3c9; --line:#34305a; --key:#2e2a52; --key-ink:#f2f0ff; --grey:#3a3660;
-         --cake:#c99a4b; --cake-edge:#f1d39b; --share:#e0588c; }
+         --cake:#c99a4b; --cake-edge:#f1d39b; --share:#e0588c; --helper:#ffa94d; }
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -332,12 +332,12 @@ h3{font-size:1.05rem;margin:1.2em 0 .5em}
 .sdiv .sd-ans .sd-in{border-color:transparent}
 .sdiv .sd-ans .sd-dv{visibility:hidden}
 .sdiv .sd-in span{position:relative}
-.sdiv sup{position:absolute;left:-.2em;top:.15em;font-size:.45em;line-height:1;color:var(--muted)}
+.sdiv sup{position:absolute;left:-.2em;top:.15em;font-size:.45em;line-height:1;color:var(--helper);font-weight:800}
 .feedback .sdiv{font-size:1.4em;color:var(--ink)}
 /* column sums: small, muted carries (under the answer) and exchanges (a small 1 in front, or a new digit above a crossed-out one) */
-.colsum .cs-s{font-size:.45em;line-height:1;color:var(--muted);font-weight:700}
+.colsum .cs-s{font-size:.45em;line-height:1;color:var(--helper);font-weight:800}
 .colsum .cs-ex,.colsum .cs-carry{height:.6em;align-items:center;line-height:.6em}
 .colsum .cs-carry span:first-child,.colsum .cs-ex span:first-child{margin-right:.2em}
 .colsum i.cs-x{font-style:normal;position:relative}
-.colsum i.cs-x sup{position:absolute;left:-.2em;top:-.05em;font-size:.45em;line-height:1;color:var(--muted);font-weight:700}
-.colsum s{text-decoration-color:var(--muted)}
+.colsum i.cs-x sup{position:absolute;left:-.2em;top:-.05em;font-size:.45em;line-height:1;color:var(--helper);font-weight:800}
+.colsum s{text-decoration-color:var(--helper);text-decoration-thickness:.08em}

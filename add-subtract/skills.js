@@ -42,7 +42,7 @@ const cap = s => s[0].toUpperCase() + s.slice(1);
 function countCarries(a, b){ const A = digitsOf(a), B = digitsOf(b); let c = 0, n = 0; for (let i = 0; i < Math.max(A.length, B.length); i++){ c = (A[i] || 0) + (B[i] || 0) + c >= 10 ? 1 : 0; n += c; } return n; }
 function countExchanges(a, b){ const A = digitsOf(a), B = digitsOf(b); let br = 0, n = 0; for (let i = 0; i < A.length; i++){ br = A[i] - br < (B[i] || 0) ? 1 : 0; n += br; } return n; }
 const columnQ = (a, op, b, r, why) => ({
-  text:"", picture:Y4.draw.column(a, op, b, String(r).length), input:"column", answer:r, maxLen:5, key:`${a}${op}${b}`,
+  text:"", picture:Y4.draw.column(a, op, b, String(r).length), input:"column", answer:r, maxLen:String(r).length, key:`${a}${op}${b}`,
   explain:`${a} ${op} ${b} = <b>${r}</b><span class="why">${why}</span>`, solution:`${a} ${op} ${b} = ${r}` });
 
 /* ---------- Column addition ---------- */
@@ -102,10 +102,13 @@ const estimate = {
   make(lv){
     if (lv === 1){
       const big = Math.random() < .5, to = big ? 1000 : 100, plus = Math.random() < .5;
-      let a, b;                                       // keep answers below 10000 and above 0
+      let a, b, ra, rb;                               // keep answers below 10000 and above 0
+      do {
       if (big){ if (plus){ a = rnd(1100, 5400); b = rnd(1100, 8900 - a); } else { a = rnd(2100, 9400); b = rnd(1100, a - 600); } }
       else    { if (plus){ a = rnd(110, 820);   b = rnd(110, 940 - a);   } else { a = rnd(210, 940);   b = rnd(110, a - 60);   } }
-      const ra = round(a, to), rb = round(b, to), e = plus ? ra + rb : ra - rb;
+      ra = round(a, to); rb = round(b, to);
+      } while (!plus && ra - rb <= 0);               // e.g. 7374 − 6521 would round to 7000 − 7000 = 0
+      const e = plus ? ra + rb : ra - rb;
       const op = plus ? "+" : "−";
       return { text:`Estimate ${a} ${op} ${b} by rounding each number to the nearest ${to}.`, answer:e, maxLen:5, key:`${a}${op}${b}`,
         explain:`About <b>${e}</b><span class="why">${a} rounds to ${ra} and ${b} rounds to ${rb}: ${ra} ${op} ${rb} = ${e}</span>`,

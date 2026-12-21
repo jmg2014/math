@@ -4,6 +4,7 @@
 const { rnd, pick, shuffle, frac } = Y4;
 const gcd = (a, b) => b ? gcd(b, a % b) : a;
 const dec = v => String(+v.toFixed(2));              // 0.30000000004 → "0.3"
+const pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;   // "1 tenth", "3 tenths"
 const money = p => "£" + (p / 100).toFixed(2);      // pence → "£3.45"
 const NAMES = ["Amir", "Bella", "Chen", "Dev", "Ella", "Femi", "Grace", "Hugo", "Isla", "Jack", "Kemi", "Leo", "Maya", "Noah", "Priya", "Zara"];
 
@@ -147,9 +148,9 @@ const tenths = {
     if (lv === 1){
       const n = rnd(1, 9);
       if (Math.random() < .5) return { text:`${frac(n, 10)} as a decimal =`, input:"decimal", answer:n / 10, key:`t${n}`,
-        picture:Y4.draw.fracBar(10, n), explain:`<b>0.${n}</b><span class="why">${n} tenths = 0.${n}</span>`, solution:`${n}/10 = 0.${n}` };
+        picture:Y4.draw.fracBar(10, n), explain:`<b>0.${n}</b><span class="why">${pl(n, "tenth")} = 0.${n}</span>`, solution:`${n}/10 = 0.${n}` };
       if (Math.random() < .5) return { text:`0.${n} = ${frac("□", 10)}`, answer:n, key:`d${n}`,
-        explain:`<b>${n}</b>/10<span class="why">The first digit after the point is tenths: 0.${n} = ${n} tenths</span>`, solution:`0.${n} = ${n}/10` };
+        explain:`<b>${n}</b>/10<span class="why">The first digit after the point is tenths: 0.${n} = ${pl(n, "tenth")}</span>`, solution:`0.${n} = ${n}/10` };
       return { text:"What decimal is coloured?", input:"decimal", answer:n / 10, picture:Y4.draw.fracBar(10, n), key:`p${n}`,
         explain:`<b>0.${n}</b><span class="why">${n} of the 10 parts are coloured: ${n}/10 = 0.${n}</span>`, solution:`${n}/10 = 0.${n}` };
     }
@@ -166,9 +167,9 @@ const tenths = {
       const n = Math.random() < .3 ? rnd(1, 9) : rnd(11, 99);
       const d = dec(n / 100);
       if (r < .65) return { text:`${frac(n, 100)} as a decimal =`, input:"decimal", answer:n / 100, key:`h${n}`,
-        picture:Y4.draw.hundredSquare(n), explain:`<b>${d}</b><span class="why">${n} hundredths = ${d}${n < 10 ? ". Don't forget the 0 in the tenths place!" : ""}</span>`, solution:`${n}/100 = ${d}` };
+        picture:Y4.draw.hundredSquare(n), explain:`<b>${d}</b><span class="why">${pl(n, "hundredth")} = ${d}${n < 10 ? ". Don't forget the 0 in the tenths place!" : ""}</span>`, solution:`${n}/100 = ${d}` };
       return { text:`${d} = ${frac("□", 100)}`, answer:n, key:`hd${n}`,
-        explain:`<b>${n}</b>/100<span class="why">${d} = ${n} hundredths</span>`, solution:`${d} = ${n}/100` };
+        explain:`<b>${n}</b>/100<span class="why">${d} = ${pl(n, "hundredth")}</span>`, solution:`${d} = ${n}/100` };
     }
     const form = rnd(1, 3);
     if (form === 1){                                  // count in tenths or hundredths, across a whole number
@@ -179,15 +180,16 @@ const tenths = {
                          : [3, 2, 1, 0].map(i => start - i * step);                 // e.g. 0.98, 0.99, 1.00, 1.01
       const gap = rnd(1, 3);
       const show = terms.map((t, i) => i === gap ? "□" : (t / 100).toFixed(step === 10 ? 1 : 2)).join(", ");
+      const fx = v => (v / 100).toFixed(step === 10 ? 1 : 2), W = (cross / 100).toFixed(2);
       const how = step === 1 ? `hundredths: ${down ? "− 0.01" : "+ 0.01"}` : `tenths: ${down ? "− 0.1" : "+ 0.1"}`;
       return { text:show, input:"decimal", answer:terms[gap] / 100, key:show,
-        explain:`<b>${dec(terms[gap] / 100)}</b><span class="why">Counting ${down ? "down" : "up"} in ${how} each time. ${step === 1 ? (down ? "Before 1.00 comes 0.99: one hundredth less than a whole." : "After 0.99 comes the next whole number.") : ""}</span>`,
-        solution:terms.map(t => dec(t / 100)).join(", ") };
+        explain:`<b>${fx(terms[gap])}</b><span class="why">Counting ${down ? "down" : "up"} in ${how} each time. ${step === 1 ? (down ? `Before ${W} comes ${fx(cross - 1)}: one hundredth less than ${cross / 100}.` : `After ${fx(cross - 1)} comes the next whole number, ${W}.`) : ""}</span>`,
+        solution:terms.map(fx).join(", ") };
     }
     if (form === 2){
       const t = rnd(1, 9);
       return { text:`How many hundredths are there in 0.${t}?`, answer:t * 10, key:`hin${t}`,
-        explain:`<b>${t * 10}</b><span class="why">1 tenth = 10 hundredths, so ${t} tenths = ${t * 10} hundredths (0.${t} = 0.${t}0)</span>`, solution:`0.${t} = ${t * 10} hundredths` };
+        explain:`<b>${t * 10}</b><span class="why">1 tenth = 10 hundredths, so ${pl(t, "tenth")} = ${t * 10} hundredths (0.${t} = 0.${t}0)</span>`, solution:`0.${t} = ${t * 10} hundredths` };
     }
     const n = rnd(11, 59);
     return { text:`How many tenths are there in ${dec(n / 10)}?`, answer:n, key:`tin${n}`,

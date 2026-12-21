@@ -34,6 +34,7 @@ const SHAPES = {
 };
 const TRIS = ["equilateral", "isosceles", "scalene"], QUADS = ["square", "rectangle", "rhombus", "parallelogram", "trapezium", "kite"];
 const cap = s => s[0].toUpperCase() + s.slice(1);
+const an = w => /^[aeiou]/i.test(w) ? "an" : "a";   // "an isosceles", "a square"
 const ABOUT = {
   equilateral:"An equilateral triangle has 3 equal sides (and 3 equal angles).",
   isosceles:"An isosceles triangle has exactly 2 equal sides.",
@@ -76,7 +77,7 @@ const shapesSkill = {
       const name = lv === 1 ? pick(TRIS) : pick(QUADS);
       const choices = lv === 1 ? TRIS.map(cap) : shuffle([cap(name), ...shuffle(QUADS.filter(q => q !== name)).slice(0, 3).map(cap)]);
       return { text:`What is the name of this ${lv === 1 ? "triangle" : "quadrilateral"}?`, picture:draw(name), input:"choice", choices, answer:cap(name),
-        key:name + Math.random(), explain:`It's a <b>${name}</b><span class="why">${ABOUT[name]}</span>`, solution:`${cap(name)}: ${ABOUT[name]}` };
+        key:name + Math.random(), explain:`It's ${an(name)} <b>${name}</b> ${lv === 1 ? "triangle" : ""}<span class="why">${ABOUT[name]}</span>`, solution:`${cap(name)}: ${ABOUT[name]}` };
     }
     const [text, answer, set, why] = pick(FACTS);
     const choices = set ? (set.length === 3 ? set.map(cap) : shuffle([answer, ...shuffle(set.map(cap).filter(c => c !== answer)).slice(0, 3)])) : ["Yes", "No"];
@@ -200,8 +201,8 @@ const symmetry = {
       else { const s = SHAPES[name](); pic = Y4.draw.polygon(rotate(s.pts, turn), { ticks:s.ticks, right:s.right }); }
       const nice = NICE[name] || name;
       return { text:`How many lines of symmetry does this ${nice} have?`, picture:pic, answer:n, key:name,
-        explain:`<b>${n}</b><span class="why">A ${nice} has ${n} line${n === 1 ? "" : "s"} of symmetry.${n === 0 ? " There is no way to fold it so the halves match." : ""}</span>`,
-        solution:`A ${nice}: ${n} line${n === 1 ? "" : "s"} of symmetry` };
+        explain:`<b>${n}</b><span class="why">${cap(an(nice))} ${nice} has ${n} line${n === 1 ? "" : "s"} of symmetry.${n === 0 ? " There is no way to fold it so the halves match." : ""}</span>`,
+        solution:`${cap(an(nice))} ${nice}: ${n} line${n === 1 ? "" : "s"} of symmetry` };
     }
     // complete the shape: tap the squares on the other side of the mirror line
     if (Math.random() < .6){

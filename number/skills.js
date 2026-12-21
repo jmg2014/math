@@ -89,7 +89,7 @@ const moreLessSkill = {
     const q = moreLess(n, by, more);
     q.explain += by === 1000 && !more
       ? `<span class="why">Careful! 1000 less leaves no thousands, so the answer has only 3 digits.</span>`
-      : `<span class="why">Careful! ${more ? "Going up" : "Going down"} past a ${by === 1000 ? "ten thousand" : by === 100 ? "thousand" : "hundred"} changes more than one digit.</span>`;
+      : `<span class="why">Careful! ${more ? "Going up" : "Going down"} past ${by === 1000 ? "10 000" : by === 100 ? "a thousand" : "a hundred"} changes more than one digit.</span>`;
     return q;
   }
 };
@@ -125,15 +125,15 @@ const negative = {
     const form = rnd(1, 3);
     if (form === 1){
       const t = rnd(0, 8), d = rnd(t + 1, t + 8), r = t - d;
-      return { text:`The temperature is ${t}°C. It gets ${d} degrees colder. What is the temperature now?`, neg:true, answer:r,
-        key:`c${t}-${d}`, explain:`It is now <b>${num(r)}°C</b><span class="why">${t} − ${d} = ${num(r)}. Count back ${t} to reach 0, then ${d - t} more.</span>`,
-        solution:`${t}°C − ${d} degrees = ${num(r)}°C` };
+      return { text:`The temperature is ${t}°C. It gets ${d} degree${d === 1 ? "" : "s"} colder. What is the temperature now?`, neg:true, answer:r,
+        key:`c${t}-${d}`, explain:`It is now <b>${num(r)}°C</b><span class="why">${t} − ${d} = ${num(r)}. ${t ? `Count back ${t} to reach 0, then ${d - t} more.` : `Count back ${d} from 0.`}</span>`,
+        solution:`${t}°C − ${d} degree${d === 1 ? "" : "s"} = ${num(r)}°C` };
     }
     if (form === 2){
       const t = -rnd(1, 9), w = rnd(1, 12), r = t + w;
-      return { text:`In the morning it is ${num(t)}°C. By lunchtime it is ${w} degrees warmer. What is the temperature at lunchtime?`, neg:true, answer:r,
+      return { text:`In the morning it is ${num(t)}°C. By lunchtime it is ${w} degree${w === 1 ? "" : "s"} warmer. What is the temperature at lunchtime?`, neg:true, answer:r,
         key:`w${t}+${w}`, explain:`It is <b>${num(r)}°C</b><span class="why">Count on ${w} from ${num(t)}: ${num(t)} + ${w} = ${num(r)}</span>`,
-        solution:`${num(t)}°C + ${w} degrees = ${num(r)}°C` };
+        solution:`${num(t)}°C + ${w} degree${w === 1 ? "" : "s"} = ${num(r)}°C` };
     }
     const lo = -rnd(1, 8), hi = rnd(1, 9), d = hi - lo;
     return { text:`At night it was ${num(lo)}°C. In the day it was ${hi}°C. How many degrees warmer was the day?`, neg:true, answer:d,

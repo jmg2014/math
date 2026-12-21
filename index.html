@@ -161,7 +161,7 @@ function renderDaily(){
 function ttQuestion(){
   // a fact from the times tables: ones that were wrong or are still being learnt come first
   const t = P.timesTables(), weak = [];
-  if (t && t.facts) for (const [k, f] of Object.entries(t.facts)) if (f.seen && (f.last === 0 || f.streak < 3)) weak.push(k.split("x").map(Number));
+  if (t && t.facts) for (const [k, f] of Object.entries(t.facts)) if (f.seen && (f.last === 0 || f.streak < 3)){ const ab = k.split("x").map(Number); if (!ab.includes(1)) weak.push(ab); }   // ×1 facts from Learn level 1 aren't tricky
   let [a, b] = weak.length && Math.random() < .75 ? pick(weak) : [pick(HARD), rnd(2, 12)];
   if (Math.random() < .5) [a, b] = [b, a];
   return { text:`${a} × ${b} =`, answer:a * b, explain:`${a} × ${b} = <b>${a * b}</b>`, solution:`${a} × ${b} = ${a * b}`, _fact:[a, b], key:`${a}x${b}`, tag:"✖️ Times tables" };
@@ -258,12 +258,12 @@ function renderParents(){
   const t = P.timesTables();
   const facts = [...Object.entries((t && t.facts) || {}).map(([k, f]) => [k.replace("x", " × "), f]),
                  ...Object.entries((t && t.dfacts) || {}).map(([k, f]) => [k.replace("/", " ÷ "), f])]
-    .filter(([, f]) => f.seen && f.streak < 3).sort((a, b) => (a[1].correct / a[1].seen) - (b[1].correct / b[1].seen)).slice(0, 8);
+    .filter(([k, f]) => f.seen && f.streak < 3 && !/(^|\D)1(\D|$)/.test(k)).sort((a, b) => (a[1].correct / a[1].seen) - (b[1].correct / b[1].seen)).slice(0, 8);
 
   $("#parentBody").innerHTML = `
     <div class="records" style="margin-top:12px">
       <div class="rec"><small>Last 7 days</small><b>${n7}</b> <small>questions answered</small></div>
-      <div class="rec"><small>Right first time</small><b>${n7 ? Math.round(ok7 / n7 * 100) + "%" : "–"}</b><small>last 7 days</small></div>
+      <div class="rec"><small>Answers right</small><b>${n7 ? Math.round(ok7 / n7 * 100) + "%" : "–"}</b><small>last 7 days</small></div>
       <div class="rec"><small>Time answering</small><b>${mins(ms7)}</b> <small>minutes, last 7 days</small></div>
       <div class="rec"><small>Daily mix streak</small><b>${P.daily.streak || 0}</b> <small>best ${P.daily.best || 0} days</small></div>
     </div>

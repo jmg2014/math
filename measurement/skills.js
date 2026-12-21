@@ -29,7 +29,7 @@ const convert = {
         explain:`<b>${n} ${unit(B, n)}</b><span class="why">${fact(U)}, so ${n * f} ÷ ${f} = ${n}</span>`, solution:`${n * f} ${s} = ${n} ${unit(B, n)}` };
     }
     if (lv === 2){
-      const U = pick(UNITS), [B, s, f] = U, n = rnd(1, f <= 24 ? 5 : 9), b = rnd(1, f - 1), tot = n * f + b;
+      const U = pick(UNITS), [B, s, f] = U, n = rnd(1, f <= 24 ? 5 : 9), b = rnd(2, f - 1), tot = n * f + b;   // b ≥ 2, so the answer unit (e.g. " minutes") is always plural
       if (Math.random() < .5) return { text:`${n} ${unit(B, n)} ${b} ${unit(s, b)} = □ ${s}`, answer:tot, suffix:` ${s}`, maxLen:5, key:`${n}${B}${b}>${s}`,
         explain:`<b>${tot} ${s}</b><span class="why">${fact(U)}: ${n} × ${f} = ${n * f}, then ${n * f} + ${b} = ${tot}</span>`, solution:`${n} ${unit(B, n)} ${b} ${unit(s, b)} = ${tot} ${s}` };
       return { text:`${tot} ${s} = ${n} ${unit(B, n)} □ ${s}`, answer:b, suffix:` ${s}`, maxLen:4, key:`${tot}${s}>${B}`,
@@ -95,7 +95,7 @@ const perimeter = {
   ],
   make(lv){
     const u = Math.random() < .4 ? "m" : "cm";      // centimetres and metres (a garden, a playground…)
-    const each = `Each square is 1 ${u} long.`;
+    const each = `Each square has sides of 1 ${u}.`;
     if (lv === 1){
       const w = rnd(2, 7), h = rnd(2, 5), p = 2 * (w + h);
       return { text:`${each} What is the perimeter of the rectangle?`, picture:onGrid(rectCells(w, h), w, h), answer:p, suffix:` ${u}`, key:`r${w}x${h}`,
@@ -178,7 +178,7 @@ const pastWords = (h, m) => {
   if (m === 15) return `quarter past ${hh}`;
   if (m === 30) return `half past ${hh}`;
   if (m === 45) return `quarter to ${next}`;
-  return m < 30 ? `${m} minutes past ${hh}` : `${60 - m} minutes to ${next}`;
+  return m < 30 ? `${m} minute${m === 1 ? "" : "s"} past ${hh}` : `${60 - m} minute${m === 59 ? "" : "s"} to ${next}`;
 };
 const ampm = (h, m) => `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
 const time = {
@@ -193,7 +193,7 @@ const time = {
     if (lv === 1 || (lv === 2 && Math.random() < .35)){
       const h = rnd(1, 12), m = lv === 1 ? 5 * rnd(0, 11) : rnd(1, 59);
       return { text:"What time does the clock show?", picture:Y4.draw.clock(h, m), input:"time", any12:true, answer:{ h, m }, key:`c${h}:${m}`,
-        explain:`<b>${T(h, m)}</b><span class="why">${pastWords(h, m)}. The short hand is just past ${h}, and the long hand shows ${m} minutes.</span>`,
+        explain:`<b>${T(h, m)}</b><span class="why">${pastWords(h, m)}. The short hand is ${m === 0 ? "on" : "just past"} ${h}, and the long hand shows ${m === 0 ? "o'clock" : `${m} minute${m === 1 ? "" : "s"}`}.</span>`,
         solution:`The clock shows ${T(h, m)}` };
     }
     if (lv === 2){
@@ -276,7 +276,7 @@ const moneySkill = {
     if (form === 2){
       const p = pick([15, 20, 25, 30, 35, 40, 45, 55, 60, 65, 70, 80]), have = pick([100, 200, 300, 500]), k = Math.floor(have / p), left = have - k * p;
       return { text:`Pens cost ${p}p each. How many pens can you buy with ${money(have).replace(".00", "")}?`, answer:k, key:`${p}in${have}`,
-        explain:`<b>${k}</b> pens<span class="why">${money(have).replace(".00", "")} = ${have}p. ${k} × ${p} = ${k * p}p${left ? `, with ${left}p left over (not enough for another)` : ""}.</span>`,
+        explain:`<b>${k}</b> pen${k === 1 ? "" : "s"}<span class="why">${money(have).replace(".00", "")} = ${have}p. ${k} × ${p} = ${k * p}p${left ? `, with ${left}p left over (not enough for another)` : ""}.</span>`,
         solution:`${have}p ÷ ${p}p = ${k}${left ? ` (${left}p left)` : ""}` };
     }
     const n = rnd(2, 5), each = Math.round(rnd(105, 450) / 5) * 5, tot = n * each, who = pick(NAMES);
@@ -314,7 +314,7 @@ const estimate = {
   make(lv){
     if (lv < 3){
       const [thing, right, wrong] = pick(lv === 1 ? LENGTHS : OTHERS);
-      const ask = lv === 1 ? `What is the best estimate for the length of ${thing}?` : `What is the best estimate for ${thing}?`;
+      const ask = lv === 1 ? `What is the best estimate for ${thing.startsWith("the ") ? "" : "the length of "}${thing}?` : `What is the best estimate for ${thing}?`;
       return { text:ask, input:"choice", choices:shuffle([right, ...wrong]), answer:right, key:thing,
         explain:`<b>${right}</b><span class="why">Benchmarks: 1 cm is about the width of your finger, 1 m is a big step, 1 kg is a bag of sugar, 1 litre is a big bottle of water.</span>`,
         solution:`${thing}: about ${right}` };

@@ -44,7 +44,7 @@ function barQuestion(lv){
       solution:`${vals[a]} − ${vals[b]} = ${vals[a] - vals[b]}` };
   }
   // level 3: totals and two steps
-  const kind = rnd(1, 3);
+  const kind = rnd(th.title === "Pets at home" ? 2 : 1, 3);   // pets: a child can have several pets or none, so no "how many asked"
   if (kind === 1) return { text:`How many ${people} were asked altogether?`, picture:pic(false), answer:sum(vals), key:items.join() + vals.join() + "T",
     explain:`<b>${sum(vals)}</b><span class="why">Add up all the bars: ${vals.join(" + ")} = ${sum(vals)}</span>`, solution:`${vals.join(" + ")} = ${sum(vals)}` };
   let a, b, c; do { [a, b, c] = shuffle([...Array(n).keys()]).slice(0, 3); } while (vals[a] + vals[b] <= vals[c]);
@@ -73,12 +73,12 @@ const pictograms = {
   levels:[
     { name:"Each picture = 2", desc:"Count the pictures, then double" },
     { name:"Each picture = 4 or 10", desc:"Halves too · how many more?" },
-    { name:"Totals and drawing", desc:"How many altogether? · how many pictures would show 14?" }
+    { name:"Totals and drawing", desc:"How many altogether? · how many pictures would show 40?" }
   ],
   make(lv){
     const th = pick(THEMES), per = lv === 1 ? 2 : pick([4, 10]), half = per / 2;
     const days = Math.random() < .5, labels = days ? DAYS.slice() : shuffle(th.items.slice()).slice(0, 5);
-    const vals = distinct(labels.length, () => half * rnd(1, Math.floor(16 * per / half / 2)));
+    const vals = distinct(labels.length, () => lv === 1 ? per * rnd(1, 8) : half * rnd(1, 16));   // halves only from level 2
     const title = days ? th.days : th.title;
     const pic = D().pictogram(labels.map((l, i) => [l, vals[i]]), th.icon, per, title);
     const name = l => days ? `on ${({ Mon:"Monday", Tue:"Tuesday", Wed:"Wednesday", Thu:"Thursday", Fri:"Friday" })[l]}` : `for ${l}`;
@@ -208,7 +208,7 @@ const timeGraphs = {
     if (form === 1){
       const ups = ys.slice(1).map((y, i) => y - ys[i]), best = Math.max(...ups);
       if (best > 0 && ups.filter(u => u === best).length === 1){
-        const i = ups.indexOf(best), pairs = ys.slice(1).map((_, j) => `${xs[j]} and ${xs[j + 1]}`), right = pairs[i];
+        const i = ups.indexOf(best), pairs = ys.slice(1).map((_, j) => `${xs[j]} and ${xs[j + 1]}`.replace(/Wk/g, "week")), right = pairs[i];
         return { text:G.most, picture:pic, input:"choice",
           choices:shuffle([right, ...shuffle(pairs.filter(p => p !== right)).slice(0, 3)]), answer:right, key:G.title + ys.join() + "R",
           explain:`<b>${right}</b><span class="why">That's where the line goes up most steeply: ${ys[i]} to ${ys[i + 1]}, up ${best}.</span>`, solution:`Biggest rise: ${right} (+${best})` };

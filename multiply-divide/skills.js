@@ -223,7 +223,7 @@ const sharing = {
     if (Math.random() < .5){
       return { text:`Some ${th.many} were shared equally between ${n} ${pp}. Each ${p1} got ${frac(a, n)} of a ${th.one}. How many ${th.many} were there?`,
         answer:a, key:`c${a}/${n}`,
-        explain:`There were <b>${a}</b><span class="why">${frac(a, n)} each means ${a} ${a === 1 ? th.one : th.many} cut into ${n} parts: ${a} ÷ ${n} = ${a}/${n}</span>`,
+        explain:`There were <b>${a}</b><span class="why">${frac(a, n)} each means ${a === 1 ? `1 ${th.one}` : `${a} ${th.many}, each`} cut into ${n} parts: ${a} ÷ ${n} = ${a}/${n}</span>`,
         solution };
     }
     return { text:`${things} shared equally. Each ${p1} gets ${frac(a, n)} of a ${th.one}. How many ${pp} are there?`,
@@ -301,7 +301,7 @@ const problemsMD = {
       }
       const k = rnd(2, 6);
       const [unit, make] = pick([
-        ["kg", (b, k) => `A puppy weighs ${b} kg. Its mum is ${k} times as heavy. How heavy is its mum?`],
+        ["kg", (b, k) => `A rock weighs ${b} kg. A boulder is ${k} times as heavy. How heavy is the boulder?`],
         ["cm", (b, k) => `A toy car is ${b} cm long. A toy bus is ${k} times as long. How long is the toy bus?`],
         ["cm", (b, k) => `A seedling is ${b} cm tall. A month later it is ${k} times as tall. How tall is it now?`],
         ["ml", (b, k) => `A small jug holds ${b} ml. A big jug holds ${k} times as much. How much does the big jug hold?`]]);

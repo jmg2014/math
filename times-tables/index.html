@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -163,17 +164,7 @@ const STORE = "ttt-v1";
 
 /* ---------- saved progress (kept on this tablet) ---------- */
 function blank(){ return { facts:{}, tables:{}, mock:{ best:null, history:[] }, clock:{ best:0, history:[] }, streak:{ best:0 } }; }
-function load(){
-  try {
-    const d = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (d && d.facts){
-      const b = blank(), out = Object.assign(b, d);
-      out.mock = Object.assign(blank().mock, d.mock); out.clock = Object.assign(blank().clock, d.clock); out.streak = Object.assign(blank().streak, d.streak);
-      return out;
-    }
-  } catch(e){}
-  return blank();
-}
+function load(){ return Y4.prog.timesTables() || blank(); }   // checked and cleaned in shared/progress.js
 let data = load();
 function save(){ try { localStorage.setItem(STORE, JSON.stringify(data)); } catch(e){} }
 

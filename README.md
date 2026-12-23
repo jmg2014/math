@@ -36,7 +36,9 @@ Leave this terminal window open while the child is playing. Closing it, or press
 1. Make sure the tablet is on the **same Wi-Fi** as this computer.
 2. Open the browser and go to:
 
-   **http://192.168.1.206:8000**
+   **http://192.168.1.XXX:8000**
+
+   To find the right address, run `hostname -I` on this computer and use the first number shown.
 
 3. Optional: use the browser menu and choose **"Add to Home screen"** so it opens like an app.
 
@@ -85,7 +87,7 @@ If you want it locked so only you can open it, Cloudflare Pages with Cloudflare 
 ## Backing up progress
 
 Progress is saved on the tablet, separately for each website address. Opening the app from a new address,
-such as GitHub instead of `192.168.1.206`, starts from zero. All topics on the same address share their progress.
+such as GitHub instead of the home network one, starts from zero. All topics on the same address share their progress.
 
 **To move progress across**, use the **💾 Backup** box at the bottom of the main page:
 1. In the **old** version, tap **⬇️ Save backup**. A file called `year4-maths-backup-DATE.json` goes into the tablet's **Downloads**.

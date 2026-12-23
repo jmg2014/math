@@ -10,9 +10,55 @@ const KEY = "y4-v1", TT = "ttt-v1";
 function read(k){ try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } }
 function write(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function blank(){ return { skills:{}, sound:null, days:{}, daily:{ last:null, streak:0, best:0 } }; }
-let data = Object.assign(blank(), read(KEY) || {});
-if (!data.days) data.days = {};
-if (!data.daily) data.daily = blank().daily;
+/* Everything read from storage or a backup file is rebuilt here from known fields and types only.
+   The pages put these values straight into their HTML, so text from a tampered file must never get through.
+   When you save a new field, add it here too, or it is dropped the next time the app is opened. */
+const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
+const num = (v, max = 1e12) => typeof v === "number" && v >= 0 ? Math.min(Math.round(v), max) : 0;
+const level = (v, max) => Math.max(1, num(v, max));
+const last = v => v === 0 || v === 1 ? v : null;
+const DATE = /^\d{4}-\d\d-\d\d$/, date = v => typeof v === "string" && DATE.test(v) ? v : null;
+const list = v => Array.isArray(v) ? v : [];
+function mapOf(o, key, fn){
+  const out = {};
+  if (isObj(o)) for (const [k, v] of Object.entries(o)) if (key.test(k) && isObj(v)) out[k] = fn(v);
+  return out;
+}
+const cleanFact = f => ({ seen:num(f.seen), correct:num(f.correct), streak:num(f.streak), last:last(f.last) });
+const cleanHistory = h => list(h).filter(isObj).slice(-60)
+  .map(x => ({ date:String(x.date || "").replace(/[<>"'&`]/g, "").slice(0, 40), score:num(x.score) }));
+function cleanTT(t){
+  if (!isObj(t)) return null;
+  const mock = isObj(t.mock) ? t.mock : {}, clock = isObj(t.clock) ? t.clock : {}, streak = isObj(t.streak) ? t.streak : {};
+  const out = {
+    facts:mapOf(t.facts, /^\d{1,2}x\d{1,2}$/, f => Object.assign(cleanFact(f), { times:list(f.times).slice(-5).map(x => num(x)) })),
+    dfacts:mapOf(t.dfacts, /^\d{1,3}\/\d{1,2}$/, cleanFact),
+    tables:mapOf(t.tables, /^\d{1,2}$/, x => ({ level:level(x.level, 4), star:x.star === true })),
+    mock:{ best:typeof mock.best === "number" ? num(mock.best, 25) : null, history:cleanHistory(mock.history) },
+    clock:{ best:num(clock.best), history:cleanHistory(clock.history) },
+    streak:{ best:num(streak.best) }
+  };
+  if (typeof t.sound === "boolean") out.sound = t.sound;
+  return out;
+}
+function cleanSkill(s){
+  const out = { level:level(s.level, 3), star:s.star === true, seen:num(s.seen), correct:num(s.correct), streak:num(s.streak), last:last(s.last), lastDate:date(s.lastDate) };
+  if (s.learnSeen === true) out.learnSeen = true;
+  if (typeof s.mixLv === "number"){ out.mixLv = level(s.mixLv, 3); out.mixRun = num(s.mixRun); }
+  return out;
+}
+function cleanY4(d){
+  if (!isObj(d)) return blank();
+  const daily = isObj(d.daily) ? d.daily : {};
+  return {
+    skills:mapOf(d.skills, /^[a-z]+-[a-z0-9]+$/, cleanSkill),
+    sound:typeof d.sound === "boolean" ? d.sound : null,
+    days:mapOf(d.days, DATE, x => ({ n:num(x.n), ok:num(x.ok), ms:num(x.ms) })),
+    daily:{ last:date(daily.last), streak:num(daily.streak), best:num(daily.best) }
+  };
+}
+const readTT = () => cleanTT(read(TT));
+let data = cleanY4(read(KEY));
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;   // local date
 const today = () => dayKey(new Date());
 
@@ -20,7 +66,7 @@ const P = Y4.prog = {
   save(){ write(KEY, data); },
   get sound(){
     if (typeof data.sound === "boolean") return data.sound;
-    const t = read(TT); return !(t && t.sound === false);   // follow the old Times Tables setting
+    const t = readTT(); return !(t && t.sound === false);   // follow the old Times Tables setting
   },
   set sound(v){ data.sound = !!v; P.save(); },
 
@@ -46,7 +92,7 @@ const P = Y4.prog = {
   get days(){ return data.days; },
   /* a times tables fact answered outside the Times Tables page (same rules as that page) */
   recordFact(a, b, ok, ms){
-    const t = read(TT) || { facts:{}, tables:{}, mock:{ best:null, history:[] }, clock:{ best:0, history:[] }, streak:{ best:0 } };
+    const t = readTT() || { facts:{}, tables:{}, mock:{ best:null, history:[] }, clock:{ best:0, history:[] }, streak:{ best:0 } };
     const k = a <= b ? a + "x" + b : b + "x" + a;
     const f = t.facts[k] || (t.facts[k] = { seen:0, correct:0, streak:0, last:null, times:[] });
     f.seen++; f.last = ok ? 1 : 0;
@@ -58,7 +104,7 @@ const P = Y4.prog = {
   /* a division fact, e.g. 56 ÷ 7, for the ÷ grid on the Times Tables page: { "56/7": {seen, correct, streak, last} }.
      Not timed like the check, so up to 10 seconds still counts towards "mastered". (The answer is logged by record().) */
   recordDivFact(dividend, divisor, ok, ms){
-    const t = read(TT) || { facts:{}, tables:{}, mock:{ best:null, history:[] }, clock:{ best:0, history:[] }, streak:{ best:0 } };
+    const t = readTT() || { facts:{}, tables:{}, mock:{ best:null, history:[] }, clock:{ best:0, history:[] }, streak:{ best:0 } };
     const d = t.dfacts || (t.dfacts = {}), k = dividend + "/" + divisor;
     const f = d[k] || (d[k] = { seen:0, correct:0, streak:0, last:null });
     f.seen++; f.last = ok ? 1 : 0;
@@ -93,19 +139,20 @@ const P = Y4.prog = {
   topicStars(topic){ return topic.skills.filter(s => { const r = P.peek(s.id); return r && r.star; }).length; },
 
   /* Times Tables data (read by the main page) */
-  timesTables(){ return read(TT); },
+  timesTables(){ return readTT(); },
 
   /* one backup file for everything */
-  backup(){ return { app:"year4-maths", version:2, savedAt:new Date().toISOString(), timesTables:read(TT), year4:data }; },
+  backup(){ return { app:"year4-maths", version:2, savedAt:new Date().toISOString(), timesTables:readTT(), year4:data }; },
   restore(obj){
     if (obj && obj.app === "year4-maths"){
-      if (obj.timesTables) write(TT, obj.timesTables);
-      if (obj.year4){ data = Object.assign(blank(), obj.year4); if (!data.days) data.days = {}; if (!data.daily) data.daily = blank().daily; P.save(); }
+      if (!isObj(obj.timesTables) && !isObj(obj.year4)) throw new Error("not a backup");
+      if (isObj(obj.timesTables)) write(TT, cleanTT(obj.timesTables));
+      if (isObj(obj.year4)){ data = cleanY4(obj.year4); P.save(); }
       return;
     }
     const d = obj && obj.data ? obj.data : obj;             // an older Times Tables backup file
-    if (!d || typeof d.facts !== "object" || typeof d.tables !== "object") throw new Error("not a backup");
-    write(TT, d);
+    if (!isObj(d) || !isObj(d.facts) || !isObj(d.tables)) throw new Error("not a backup");
+    write(TT, cleanTT(d));
   },
   resetAll(){ data = blank(); P.save(); try { localStorage.removeItem(TT); } catch(e){} }
 };

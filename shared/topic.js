@@ -37,6 +37,7 @@ Y4.openTopic = function(id){
   });
   $("#soundBtn").addEventListener("click", () => { P.sound = !P.sound; renderTopic(); });
   renderTopic();
+  P.onChange(() => { if ($("#topic").classList.contains("active") && $("#helpPop").hidden) renderTopic(); });   // changed on another page or tab
   Y4.registerOffline("../sw.js");
 };
 

@@ -56,6 +56,7 @@ def tamper(o):
 
 def new_page(browser):
     page = browser.new_context(accept_downloads=True).new_page()
+    page.set_default_timeout(15000)
     page.errors = []
     page.on("dialog", lambda d: d.accept())
     page.on("pageerror", lambda e: page.errors.append(str(e)))

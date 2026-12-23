@@ -119,7 +119,7 @@ const tables = {
       if (Math.random() < .7) return { text:`How many tally marks are there for ${items[i]}?`, picture:pic, answer:vals[i], key:items.join() + vals.join() + i,
         explain:`<b>${vals[i]}</b><span class="why">Count the bundles in 5s, then add the single lines: ${Math.floor(vals[i] / 5)} × 5 + ${vals[i] % 5} = ${vals[i]}</span>`, solution:`${items[i]}: ${vals[i]}` };
       return { text:`Which one has ${vals[i]} tally marks?`, picture:pic, input:"choice", choices:items, answer:items[i], key:items.join() + vals.join() + "w" + i,
-        explain:`<b>${items[i]}</b><span class="why">${Math.floor(vals[i] / 5)} bundles of 5 and ${vals[i] % 5} more = ${vals[i]}</span>`, solution:`${items[i]}: ${vals[i]}` };
+        explain:`<b>${items[i]}</b><span class="why">${Math.floor(vals[i] / 5)} bundle${Math.floor(vals[i] / 5) === 1 ? "" : "s"} of 5 and ${vals[i] % 5} more = ${vals[i]}</span>`, solution:`${items[i]}: ${vals[i]}` };
     }
     if (lv === 2){
       const vals = distinct(4, () => rnd(12, 95)), pic = `<div><div class="ch-title">${th.title}</div>${D().table(["", "Number"], items.map((it, j) => [it, vals[j]]))}</div>`;

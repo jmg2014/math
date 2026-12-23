@@ -392,7 +392,7 @@ const problems = {
       }
       const [a, b] = shuffle(MOUNTAINS.slice()).slice(0, 2), tall = Math.random() < .5, ans = (tall ? a[1] > b[1] : a[1] < b[1]) ? a[0] : b[0];
       return { text:`${a[0]} is ${a[1]} m high. ${b[0]} is ${b[1]} m high. Which mountain is ${tall ? "higher" : "lower"}?`, input:"choice", choices:[a[0], b[0]], answer:ans, key:`mt${a[0]}${b[0]}${tall}`,
-        explain:`<b>${ans}</b><span class="why">Compare ${a[1]} and ${b[1]}: look at the thousands first, then the hundreds, then the tens.</span>`, solution:`${a[0]} ${a[1]} m, ${b[0]} ${b[1]} m: ${ans} is ${tall ? "higher" : "lower"}` };
+        explain:`<b>${ans}</b><span class="why">Compare ${a[1]} and ${b[1]}: look at the ${Math.max(a[1], b[1]) >= 1000 ? "thousands first, then the hundreds, then the tens" : "hundreds first, then the tens, then the ones"}.</span>`, solution:`${a[0]} ${a[1]} m, ${b[0]} ${b[1]} m: ${ans} is ${tall ? "higher" : "lower"}` };
     }
     if (lv === 2){
       if (Math.random() < .5){

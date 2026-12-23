@@ -463,6 +463,7 @@ $("#resetBtn").addEventListener("click", () => {
   if (confirm("Reset ALL times tables progress (stars, scores, facts)? This cannot be undone.")){ data = blank(); save(); renderHome(); }
 });
 
+Y4.prog.onChange(() => { data = load(); if ($("#home").classList.contains("active")) renderHome(); });   // changed on another page or tab
 Y4.registerOffline("../sw.js");
 renderHome();
 })();

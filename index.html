@@ -151,7 +151,7 @@ function renderMap(){
 
 /* ---------- today's mix ---------- */
 function renderDaily(){
-  const d = P.daily, done = d.last === P.today(), yesterday = P.dayKey(new Date(Date.now() - 864e5));
+  const d = P.daily, done = d.last === P.today(), yesterday = P.yesterday();
   const streak = done || d.last === yesterday ? d.streak : 0;
   const line = done ? `✓ Done today! 🔥 ${streak} day${streak === 1 ? "" : "s"} in a row. Want another one?`
              : streak ? `Keep your 🔥 ${streak}-day streak going!`
@@ -332,6 +332,7 @@ $("#restoreFile").addEventListener("change", async e => {
   catch(err){ backupMsg("That file is not a Year 4 Maths backup."); }
 });
 
+P.onChange(() => { if ($("#hub").classList.contains("active")) renderAll(); });   // changed on another page or tab
 Y4.registerOffline("sw.js");
 renderAll();
 })();

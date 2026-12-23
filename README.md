@@ -94,7 +94,16 @@ python tests/security_check.py          # the files on this computer
 python tests/security_check.py --live   # the published site
 ```
 
-It needs Playwright, installed once with `pip install playwright && playwright install chromium`.
+## Checking for bugs after a change
+
+This plays every skill and level on a tablet and a phone screen, the Times Tables games and Today's mix,
+and checks the marking, the layout and that progress is never lost. It takes about a minute:
+
+```bash
+python tests/app_check.py
+```
+
+Both need Playwright, installed once with `pip install playwright && playwright install chromium`.
 
 ---
 

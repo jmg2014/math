@@ -59,11 +59,27 @@ function cleanY4(d){
 }
 const readTT = () => cleanTT(read(TT));
 let data = cleanY4(read(KEY));
+
+/* The browser can keep an old page in memory (Back button) or have the app open in two tabs. Without this, the old
+   page's next save would wipe out what was done since. So: load again when the saved progress changed elsewhere. */
+const raw = () => { try { return localStorage.getItem(KEY) + "|" + localStorage.getItem(TT); } catch(e){ return ""; } };
+let known = raw();
+const listeners = [];
+function refresh(){
+  const now = raw();
+  if (now === known) return;
+  known = now; data = cleanY4(read(KEY));
+  listeners.forEach(fn => fn());
+}
+window.addEventListener("storage", refresh);                                 // saved in another tab
+window.addEventListener("pageshow", e => { if (e.persisted) refresh(); });   // came back with the Back button
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
 const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;   // local date
 const today = () => dayKey(new Date());
 
 const P = Y4.prog = {
-  save(){ write(KEY, data); },
+  save(){ write(KEY, data); known = raw(); },
+  onChange(fn){ listeners.push(fn); },                // called when progress was changed by another page or tab
   get sound(){
     if (typeof data.sound === "boolean") return data.sound;
     const t = readTT(); return !(t && t.sound === false);   // follow the old Times Tables setting
@@ -127,7 +143,7 @@ const P = Y4.prog = {
   /* the daily mix streak: days in a row with a finished daily mix */
   get daily(){ return data.daily; },
   dailyDone(){
-    const d = data.daily, t = today(), y = dayKey(new Date(Date.now() - 864e5));
+    const d = data.daily, t = today(), y = P.yesterday();
     if (d.last === t) return false;                   // already done today
     d.streak = d.last === y ? d.streak + 1 : 1;
     d.best = Math.max(d.best || 0, d.streak); d.last = t;
@@ -135,6 +151,7 @@ const P = Y4.prog = {
     return true;
   },
   today,
+  yesterday(){ const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); },   // not "24 hours ago": some days have 25 hours
   dayKey,
   topicStars(topic){ return topic.skills.filter(s => { const r = P.peek(s.id); return r && r.star; }).length; },
 

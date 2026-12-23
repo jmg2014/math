@@ -156,6 +156,7 @@ Y4.closeHelp = function(byUser){
   if (S && S.helpAt){ S.start += performance.now() - S.helpAt; S.helpAt = null; }   // time spent reading doesn't count
   const fn = helpClose; helpClose = null;
   if (byUser && fn) fn();
+  else if (byUser && S && S.held){ S.held = false; nextQuestion(); }   // the next question waited for the help to close
 };
 /* a skill's help, marking that it has been seen (so its explanation isn't opened automatically again) */
 /* building blocks for a skill's learn(): a section with a heading, text and pictures; a captioned picture;
@@ -261,7 +262,7 @@ function startSession(cfg){
   document.body.classList.remove("loading");
   $("#timeLeftN").textContent = cfg.limit ? cfg.limit / 1000 : "";
   $("#playTitle").textContent = cfg.title;
-  $("#timerWrap").style.visibility = (cfg.limit || cfg.total) ? "visible" : "hidden";
+  $("#timerWrap").style.display = (cfg.limit || cfg.total) ? "" : "none";
   setBar(1);
   $("#feedback").textContent = ""; $("#feedback").className = "feedback";
   $("#cont").innerHTML = ""; $("#qpic").innerHTML = "";
@@ -315,6 +316,7 @@ function nextQuestion(){
   renderAnswer();
   $("#feedback").textContent = ""; $("#feedback").className = "feedback";
   $("#cont").innerHTML = "";
+  fitPicture();
   S.busy = false;
   S.start = performance.now();
   if (S.limit){
@@ -333,6 +335,20 @@ function nextQuestion(){
     setTimeout(() => { if (live()) submit(); }, S.limit);
   }
 }
+/* On upright screens the answer buttons are under the picture: make the picture smaller if they don't fit */
+function fitPicture(){
+  const pic = $("#qpic"), st = pic.style;
+  st.width = st.zoom = st.margin = "";
+  if (!pic.firstChild || getComputedStyle($(".playbody")).display === "grid") return;
+  const buttons = [...document.querySelectorAll("#pad button, #choices button")].filter(b => b.offsetParent);
+  if (!buttons.length) return;
+  const over = Math.max(...buttons.map(b => b.getBoundingClientRect().bottom)) + window.scrollY + 8 - window.innerHeight;
+  const r = pic.getBoundingClientRect();
+  if (over <= 0 || !r.height) return;
+  st.width = r.width + "px"; st.margin = "0 auto 10px";        // same layout, only smaller
+  st.zoom = Math.max(.5, (r.height - over) / r.height);
+}
+window.addEventListener("resize", () => { if (S && !S.busy) fitPicture(); });   // e.g. the tablet was turned
 function readGiven(q){
   const m = inputOf(q);
   if (m === "fraction"){
@@ -453,14 +469,18 @@ function submit(){
   updateProgress();
   if (S.stopOnWrong && !ok){ later(finishSession, 2200); return; }
   if (S.waitOnWrong && !ok){   // give time to read the working, then tap Next
-    S.waiting = true;
+    S.waiting = true; S.waitFrom = performance.now();
     $("#cont").innerHTML = `<button class="btn primary" id="contBtn">Next ▶</button>`;
     return;
   }
   S.i++;
-  later(nextQuestion, ok ? (S.okDelay || 700) : (S.badDelay || 2200));
+  // if the 📖 help was opened in this pause, don't start the next question behind it
+  later(() => { if (helpIsOpen()) S.held = true; else nextQuestion(); }, ok ? (S.okDelay || 700) : (S.badDelay || 2200));
 }
-function proceed(){ S.waiting = false; $("#cont").innerHTML = ""; S.i++; nextQuestion(); }
+function proceed(){
+  if (performance.now() - S.waitFrom < 500) return;   // a double tap on the answer mustn't skip the explanation
+  S.waiting = false; $("#cont").innerHTML = ""; S.i++; nextQuestion();
+}
 function press(k){
   if (!S) return;
   if (S.waiting){ if (k === "ok") proceed(); return; }
@@ -545,7 +565,7 @@ $("#answer").addEventListener("pointerdown", e => {
 $("#cont").addEventListener("click", e => { if (e.target.closest("#contBtn") && S && S.waiting) proceed(); });
 $("#helpBtn").addEventListener("click", () => {
   if (!S) return;
-  const q = S.questions[S.i];
+  const q = S.questions[S.busy && !S.waiting ? S.i - 1 : S.i];     // in the pause after a right answer: the one just answered
   if (!q || !q.help) return;
   if (!S.busy){ q.helped = true; S.helpAt = performance.now(); }   // asked before answering: not counted in the score
   Y4.showHelp(q.helpTitle || "📖 Help", q.help());
@@ -559,7 +579,7 @@ document.addEventListener("keydown", e => {
   if (!S.busy && inputOf(q) === "choice" && /^[1-9]$/.test(e.key)){ choose(+e.key - 1); return; }
   if (/^[0-9]$/.test(e.key)) press(e.key);
   else if (e.key === "Backspace"){ e.preventDefault(); press("del"); }
-  else if (e.key === "Enter"){ e.preventDefault(); press("ok"); }
+  else if (e.key === "Enter"){ e.preventDefault(); if (!e.repeat) press("ok"); }   // holding Enter counts once
   else if (e.key === "/" || e.key === "-" || e.key === "." || e.key === "," || e.key === ":" || e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); press("next"); }
 });
 $("#quitBtn").addEventListener("click", () => { stopSession(); if (Y4.onQuit) Y4.onQuit(); });

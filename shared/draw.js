@@ -238,8 +238,9 @@ Y4.draw = {
   },
   /* a coordinate grid from 0 to n. points: [{x, y, label}]; lines: [[x1,y1,x2,y2]]; tap: every crossing can be tapped */
   coordGrid(n, points, lines, tap){
-    const S = 40, o = 34, W = o + n * S + 20, H = n * S + 20 + o;
-    const X = x => o + x * S, Y = y => 14 + (n - y) * S;
+    // top and right leave room for a point's label at the edge of the grid
+    const S = 40, o = 34, top = 34, right = 34, W = o + n * S + right, H = top + n * S + 40;
+    const X = x => o + x * S, Y = y => top + (n - y) * S;
     let s = "";
     for (let i = 0; i <= n; i++){
       s += `<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(n)}" class="cg-line"/><line x1="${X(0)}" y1="${Y(i)}" x2="${X(n)}" y2="${Y(i)}" class="cg-line"/>`;

@@ -84,6 +84,20 @@ If you want it locked so only you can open it, Cloudflare Pages with Cloudflare 
 
 ---
 
+## Checking security after a change
+
+This opens the app in a real browser and checks that it contacts no other sites, that backups restore correctly,
+that a tampered backup can't run code, and that every page works offline:
+
+```bash
+python tests/security_check.py          # the files on this computer
+python tests/security_check.py --live   # the published site
+```
+
+It needs Playwright, installed once with `pip install playwright && playwright install chromium`.
+
+---
+
 ## Backing up progress
 
 Progress is saved on the tablet, separately for each website address. Opening the app from a new address,
